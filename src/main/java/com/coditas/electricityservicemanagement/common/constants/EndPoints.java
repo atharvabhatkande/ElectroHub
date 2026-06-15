@@ -62,4 +62,8 @@ public final class EndPoints {
     public static final String METER_TYPE="/tenant/meter-type/**";
 
 
+
+    public static final String TENANT_STATE="/tenant/state/**";
+
+
 }

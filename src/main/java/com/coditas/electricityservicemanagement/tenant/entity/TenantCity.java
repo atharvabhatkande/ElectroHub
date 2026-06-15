@@ -21,7 +21,7 @@ public class TenantCity {
 
     @ManyToOne
     @JoinColumn(name = "district_id")
-    private District district;
+    private TenantDistrict district;
 
 
 }

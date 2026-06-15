@@ -104,6 +104,9 @@ public class SecurityConfig {
                         .requestMatchers(METER_TYPE).hasRole(com.coditas.electricityservicemanagement.tenant.enums.RoleType.OPERATIONAL_HEAD.name())
 
 
+                        .requestMatchers(TENANT_STATE).hasRole(com.coditas.electricityservicemanagement.tenant.enums.RoleType.OPERATIONAL_HEAD.name())
+
+
 
 
 

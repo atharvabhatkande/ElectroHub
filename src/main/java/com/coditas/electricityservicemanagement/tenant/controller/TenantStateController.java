@@ -32,13 +32,13 @@ public class TenantStateController {
     @GetMapping("/page/{pageNo}")
     public ResponseEntity<ApplicationResponse<List<TenantStateResponse>>>getAllStates(@PathVariable int pageNo){
         ApplicationResponse<List<TenantStateResponse>>applicationResponse=new ApplicationResponse<>(tenantStateService.getAllStates(pageNo));
-        return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
+        return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
     @GetMapping("/{stateId}")
     public ResponseEntity<ApplicationResponse<TenantStateResponse>>getState(@PathVariable Long stateId){
         ApplicationResponse<TenantStateResponse>applicationResponse=new ApplicationResponse<>(tenantStateService.getState(stateId));
-        return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
+        return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
 }

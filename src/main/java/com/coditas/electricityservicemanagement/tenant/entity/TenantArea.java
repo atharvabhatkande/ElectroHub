@@ -21,9 +21,9 @@ public class TenantArea {
 
     @ManyToOne
     @JoinColumn(name = "city_id")
-    private City city;
+    private TenantCity city;
 
     @Column(name = "pincode")
-    private Integer pincode;
+    private String pincode;
 
 }

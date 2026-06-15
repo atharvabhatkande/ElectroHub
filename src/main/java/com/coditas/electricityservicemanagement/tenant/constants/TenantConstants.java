@@ -20,6 +20,17 @@ public  final class TenantConstants {
     public static final String TENANT_STATE="Tenant State" ;
     public static final String TENANT_STATE_CREATED="Tenant State created successfully" ;
 
+    public static final String TENANT_DISTRICT="Tenant District" ;
+    public static final String TENANT_DISTRICT_CREATED="Tenant District created successfully" ;
+
+    public static final String TENANT_CITY="Tenant City" ;
+    public static final String TENANT_CITY_CREATED="Tenant City created successfully" ;
+
+    public static final String TENANT_AREA="Tenant Area" ;
+    public static final String TENANT_AREA_CREATED="Tenant Area created successfully" ;
+
+
+
 
 
 
