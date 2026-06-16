@@ -2,7 +2,6 @@ package com.coditas.electricityservicemanagement.platform.controller;
 
 import com.coditas.electricityservicemanagement.common.config.TenantContext;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
-import com.coditas.electricityservicemanagement.helper.CrmHelper;
 import com.coditas.electricityservicemanagement.platform.dto.request.CustomerOnBoardRequest;
 import com.coditas.electricityservicemanagement.platform.dto.response.ApplicationResponse;
 import com.coditas.electricityservicemanagement.platform.dto.response.CrmMeterDetailsResponse;
@@ -24,7 +23,6 @@ import java.util.List;
 public class CrmController {
     private final CrmService crmService;
     private static final Logger logger = LoggerFactory.getLogger(CrmController.class);
-    private final CrmHelper crmHelper;
 
 
     @PostMapping("/customer/on-board")

@@ -3,11 +3,17 @@ package com.coditas.electricityservicemanagement.tenant.service;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.coditas.electricityservicemanagement.common.exception.NotFoundException;
+import com.coditas.electricityservicemanagement.platform.dto.response.ErrorResponse;
 import com.coditas.electricityservicemanagement.tenant.dto.request.MeterConnectionRequest;
+import com.coditas.electricityservicemanagement.tenant.dto.response.MeterInstallationResponse;
 import com.coditas.electricityservicemanagement.tenant.entity.*;
 import com.coditas.electricityservicemanagement.tenant.enums.MeterConnectionStatus;
+import com.coditas.electricityservicemanagement.tenant.mappers.MeterMapper;
 import com.coditas.electricityservicemanagement.tenant.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -23,8 +29,9 @@ public class MeterConnectionService {
     private final MeterConnectionRepository meterConnectionRepository;
     private final CustomerRepository customerRepository;
     private final MeterTypeRepository meterTypeRepository;
-    private final TenantAreaRepository tenantAreaRepository;
     private final CustomerAddressRepository customerAddressRepository;
+    private final MeterMapper meterMapper;
+
 
 
     public SingleResponse createMeterConnection(MeterConnectionRequest meterConnectionRequest) {
@@ -57,6 +64,23 @@ public class MeterConnectionService {
         return SingleResponse.builder()
                 .message(CUSTOMER_METER_CONNECTION_CREATED)
                 .build();
+
+    }
+
+    public MeterInstallationResponse getMeterConnection(Long connectionId) {
+        CustomerMeterConnection customerMeterConnection=meterConnectionRepository.findById(connectionId)
+                .orElseThrow(()->new NotFoundException(CUSTOMER_METER_CONNECTION_NOT_FOUND));
+        return meterMapper.meterInstallationResponse(customerMeterConnection);
+    }
+
+    public List<MeterInstallationResponse> getMeterConnectionOfCustomer(Long customerId,int pageNo) {
+        Pageable pageable= PageRequest.of(pageNo,5);
+        Page<CustomerMeterConnection> customerMeterConnections=meterConnectionRepository.findByCustomer_Id(customerId,pageable);
+
+        return customerMeterConnections
+                .stream()
+                .map(meterMapper::meterInstallationResponse)
+                .toList();
 
     }
 }

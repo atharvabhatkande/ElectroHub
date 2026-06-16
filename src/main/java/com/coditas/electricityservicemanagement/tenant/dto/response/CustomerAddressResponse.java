@@ -1,0 +1,16 @@
+package com.coditas.electricityservicemanagement.tenant.dto.response;
+
+import lombok.*;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class CustomerAddressResponse {
+    private String state;
+    private String district;
+    private String city;
+    private String area;
+    private String pincode;
+}
