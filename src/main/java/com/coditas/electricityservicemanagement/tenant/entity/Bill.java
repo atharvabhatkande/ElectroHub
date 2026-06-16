@@ -3,7 +3,6 @@ package com.coditas.electricityservicemanagement.tenant.entity;
 import com.coditas.electricityservicemanagement.platform.enums.BillingStatus;
 import jakarta.persistence.*;
 import lombok.*;
-import org.springframework.cglib.core.Local;
 
 import java.time.LocalDateTime;
 

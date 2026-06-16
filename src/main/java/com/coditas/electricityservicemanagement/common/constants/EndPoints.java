@@ -49,6 +49,9 @@ public final class EndPoints {
     public static final String SERVICE_AREA_STATE_HEAD="/platform/service-area/state/**";
     public static final String SERVICE_AREA_MANAGEMENT="/platform/service-area/page/**";
 
+    //crm agent
+    public static final String PLATFORM_CRM="/platform/crm/**";
+
 
 
 
@@ -64,6 +67,7 @@ public final class EndPoints {
 
 
     public static final String TENANT_STATE="/tenant/state/**";
+
 
 
 }

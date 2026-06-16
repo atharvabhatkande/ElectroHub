@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.tenant.entity;
 
+import com.coditas.electricityservicemanagement.tenant.enums.MeterConnectionStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -20,8 +21,16 @@ public class CustomerMeterConnection {
     private Customer customer;
 
     @ManyToOne
+    @JoinColumn(name = "customer_address")
+    private CustomerAddress customerAddress;
+
+    @ManyToOne
     @JoinColumn(name = "meter_type_id")
     private MeterType meterType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "connectionStatus")
+    private MeterConnectionStatus connectionStatus;
 
 
 }

@@ -43,15 +43,10 @@ public class JwtUtil {
         List<String> roles=platformUser.getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority).toList();
-        String tenantId=null;
-        if(platformUser.getTenant()==null){
-            tenantId="public";
-        }else{
-            tenantId=platformUser.getTenant().getId();
-        }
 
-        String accessToken=generateTokenInternal(platformUser.getUsername(),roles,accessExpiration,"access",tenantId);
-        String refreshToken=generateTokenInternal(platformUser.getUsername(),roles,refreshExpiration,"refresh",tenantId);
+
+        String accessToken=generateTokenInternal(platformUser.getUsername(),roles,accessExpiration,"access","public");
+        String refreshToken=generateTokenInternal(platformUser.getUsername(),roles,refreshExpiration,"refresh","public");
         return  new LoginResponseTokens(accessToken,refreshToken);
     }
 

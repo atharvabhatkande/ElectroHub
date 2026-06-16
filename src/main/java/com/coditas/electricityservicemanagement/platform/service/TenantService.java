@@ -81,7 +81,6 @@ public class TenantService {
 
         invitationService.sendInvitation(invitationRequest, platformUser);
 
-
         return SingleResponse.builder()
                 .message(TENANT_ONBOARDED)
                 .build();

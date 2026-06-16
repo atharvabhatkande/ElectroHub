@@ -36,9 +36,6 @@ public class PlatformUsers implements UserDetails {
     @Enumerated(EnumType.STRING)
     private Set<RoleType> roles;
 
-    @ManyToOne
-    @JoinColumn(name = "tenant_id")
-    private Tenant tenant;
 
     @Override
     @NullMarked

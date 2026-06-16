@@ -18,4 +18,8 @@ public interface AreaRepository extends JpaRepository<Area,Long> {
     Page<Area> findByCity_Id(Long cityId, Pageable pageable);
 
     Page<Area> findByCityIn(List<City> cities,Pageable pageable);
+
+    Page<Area> findByCity_District_State_Id(Long stateId, Pageable pageable);
+
+    Page<Area> findByCity_District_Id(Long districtId, Pageable pageable);
 }

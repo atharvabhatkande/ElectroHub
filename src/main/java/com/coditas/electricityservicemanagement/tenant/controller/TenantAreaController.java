@@ -1,9 +1,7 @@
 package com.coditas.electricityservicemanagement.tenant.controller;
 
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
-import com.coditas.electricityservicemanagement.platform.dto.request.AreaRequest;
 import com.coditas.electricityservicemanagement.platform.dto.response.*;
-import com.coditas.electricityservicemanagement.platform.entity.PlatformUsers;
 import com.coditas.electricityservicemanagement.tenant.dto.request.TenantAreaRequest;
 import com.coditas.electricityservicemanagement.tenant.dto.response.TenantAreaResponse;
 import com.coditas.electricityservicemanagement.tenant.dto.response.TenantCityAreaResponse;
@@ -14,7 +12,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -58,8 +55,9 @@ public class TenantAreaController {
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
     @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<StateDistrictCityAreaResponse>>>getAreaOfAllState(@PathVariable int pageNo){
-        ApplicationResponse<List<StateDistrictCityAreaResponse>>applicationResponse=new ApplicationResponse<>(tenantAreaService.getAreaOfAllState(pageNo));
+    public ResponseEntity<ApplicationResponse<List<TenantStateDistrictCityAreaResponse>>>getAreaOfAllState(@PathVariable int pageNo){
+        ApplicationResponse<List<TenantStateDistrictCityAreaResponse>>applicationResponse=new ApplicationResponse<>(tenantAreaService.getAreaOfAllState(pageNo));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
+
 }

@@ -28,6 +28,9 @@ public class CustomerMeter {
     @Column(name = "installation_date")
     private LocalDateTime installationDate;
 
+    @Column(name = "installed_by")
+    private Long installedBy;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "meter_status")
     private CustomerMeterStatus customerMeterStatus;

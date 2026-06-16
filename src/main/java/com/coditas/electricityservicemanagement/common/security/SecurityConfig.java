@@ -91,6 +91,7 @@ public class SecurityConfig {
 
                         //crm_agent
                         .requestMatchers(INVITATION).hasRole(RoleType.CRM_AGENT.name())
+                        .requestMatchers(PLATFORM_CRM).hasRole(RoleType.CRM_AGENT.name())
 
                         //sales
                         .requestMatchers(TENANT).hasRole(RoleType.SALES.name())

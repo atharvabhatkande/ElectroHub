@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.entity;
 
+import com.coditas.electricityservicemanagement.platform.enums.TimeSlotType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -25,5 +26,6 @@ public class TimeSlot {
     private LocalDateTime endTime;
 
     @Column(name = "slot_name")
-    private String name;
+    @Enumerated(EnumType.STRING)
+    private TimeSlotType name;
 }

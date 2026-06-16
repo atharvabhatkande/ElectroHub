@@ -43,6 +43,10 @@ public final  class ValidationConstants {
     public static final String BILLER_ASSIGNED="Biller Assigned";
 
 
+    public static final String TIME_SLOT="Time Slot";
+    public static final String TIME_SLOT_CREATED="Time Slot Created";
+
+
 
 
 

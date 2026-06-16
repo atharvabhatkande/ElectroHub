@@ -3,7 +3,7 @@ package com.coditas.electricityservicemanagement.tenant.service;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.coditas.electricityservicemanagement.common.exception.NotFoundException;
-import com.coditas.electricityservicemanagement.platform.dto.response.ErrorResponse;
+import com.coditas.electricityservicemanagement.platform.dto.response.CrmMeterDetailsResponse;
 import com.coditas.electricityservicemanagement.tenant.dto.request.MeterBillingPlanRequest;
 import com.coditas.electricityservicemanagement.tenant.dto.request.MeterBillingPlanUpdateRequest;
 import com.coditas.electricityservicemanagement.tenant.dto.response.MeterBillingPlanResponse;
@@ -97,5 +97,11 @@ public class MeterBillingPlanService {
                 .stream()
                 .map(meterBillingPlanMapper::meterBillingPlanResponse)
                 .toList();
+    }
+
+    public List<CrmMeterDetailsResponse> getMeterDetailsForCrm() {
+        return meterBillingPlanRepository.findAll()
+                .stream()
+                .map(meterBillingPlanMapper::crmMeterDetailsResponse).toList();
     }
 }

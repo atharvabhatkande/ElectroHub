@@ -7,6 +7,7 @@ public  final class TenantConstants {
 
     public static final String NOT_FOUND="Not found";
     public static final String ALREADY_EXIST="Already Exists";
+    public static final String INVALID="Invalid";
 
     public static final String METER_TYPE="Meter Type";
     public static final String METER_TYPE_CREATED="Meter Type Created Successfully" ;
@@ -28,6 +29,17 @@ public  final class TenantConstants {
 
     public static final String TENANT_AREA="Tenant Area" ;
     public static final String TENANT_AREA_CREATED="Tenant Area created successfully" ;
+
+
+    public static final String CUSTOMER_ONBOARDED="Customer Onboarded successfully" ;
+    public static final String CUSTOMER="Customer" ;
+    public static final String CUSTOMER_ADDRESS_NOT_FOUND="Please add address" ;
+
+
+
+    public static final String CUSTOMER_METER_CONNECTION="Connection Request Already Exist" ;
+    public static final String CUSTOMER_METER_CONNECTION_CREATED="Connection Request Created Successfully" ;
+
 
 
 

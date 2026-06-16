@@ -1,7 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
-import com.coditas.electricityservicemanagement.platform.dto.request.AssignTechnicianRequest;
 import com.coditas.electricityservicemanagement.platform.dto.request.ServiceAreaAssignRequest;
 import com.coditas.electricityservicemanagement.platform.dto.request.ServiceAreaRequest;
 import com.coditas.electricityservicemanagement.platform.dto.response.*;
@@ -23,16 +22,11 @@ public class ServiceAreaController {
     private final ServiceAreaService serviceAreaService;
 
     @PostMapping
-    public ResponseEntity<ApplicationResponse<SingleResponse>> addServiceArea(@Valid @RequestBody ServiceAreaRequest serviceAreaRequest, @AuthenticationPrincipal PlatformUsers platformUser){
-        ApplicationResponse<SingleResponse>applicationResponse=new ApplicationResponse<>(serviceAreaService.addServiceArea(serviceAreaRequest,platformUser));
+    public ResponseEntity<ApplicationResponse<SingleResponse>> addServiceArea(@Valid @RequestBody ServiceAreaRequest serviceAreaRequest){
+        ApplicationResponse<SingleResponse>applicationResponse=new ApplicationResponse<>(serviceAreaService.addServiceArea(serviceAreaRequest));
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
     }
 
-    @PatchMapping
-    public ResponseEntity<ApplicationResponse<SingleResponse>> assignTechnicianOrBiller(@Valid @RequestBody ServiceAreaAssignRequest serviceAreaAssignRequest){
-        ApplicationResponse<SingleResponse>applicationResponse=new ApplicationResponse<>(serviceAreaService.assignTechnicianOrBiller(serviceAreaAssignRequest));
-        return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
-    }
 
     @GetMapping("/{serviceAreaId}")
     public ResponseEntity<ApplicationResponse<ServiceAreaResponse>> getServiceArea(@PathVariable Long serviceAreaId,@AuthenticationPrincipal PlatformUsers platformUser){
@@ -61,6 +55,12 @@ public class ServiceAreaController {
     @GetMapping("/page/{pageNo}")
     public ResponseEntity<ApplicationResponse<List<StateDistrictCityServiceAreaResponse>>> getServiceAreaOfAllState(@PathVariable int pageNo){
         ApplicationResponse<List<StateDistrictCityServiceAreaResponse>>applicationResponse=new ApplicationResponse<>(serviceAreaService.getServiceAreaOfAllState(pageNo));
+        return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
+    }
+
+    @GetMapping("/employee/{serviceType}/area/{areaId}")
+    public ResponseEntity<ApplicationResponse<List<EmployeeServiceAreaResponse>>>getEmployeeOfServiceArea(@PathVariable String serviceType,@PathVariable Long areaId){
+        ApplicationResponse<List<EmployeeServiceAreaResponse>>applicationResponse=new ApplicationResponse<>(serviceAreaService.getEmployeeOfServiceArea(serviceType,areaId));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 

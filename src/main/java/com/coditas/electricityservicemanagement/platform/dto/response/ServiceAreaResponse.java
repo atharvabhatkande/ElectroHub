@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.dto.response;
 
+import com.coditas.electricityservicemanagement.platform.enums.ServiceType;
 import lombok.*;
 
 @Getter
@@ -12,6 +13,7 @@ public class ServiceAreaResponse {
     private String areaName;
 
     private String technicianEmail;
-    private String billerEmail;
+
+    private ServiceType serviceType;
 
 }

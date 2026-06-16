@@ -130,8 +130,8 @@ public class AreaService {
         if(higherRole==RoleType.STATE_HEAD &&  !Objects.equals(district.getState().getStateHead().getUsername(), platformUser.getUsername())){
                 throw new AuthenticationException(UNAUTHORIZED);
         }
-        Page<City>cities=cityRepository.findByDistrict_Id(districtId,pageable);
-        Page<Area>areaList=areaRepository.findByCityIn(cities.getContent(),pageable);
+
+        Page<Area>areaList=areaRepository.findByCity_District_Id(districtId,pageable);
         return areaMapper.districtCityAreaResponse(areaList.getContent());
 
     }
@@ -146,22 +146,21 @@ public class AreaService {
             throw new AuthenticationException(UNAUTHORIZED);
         }
 
-        Page<District>districts=districtRepository.findByState_Id(stateId,pageable);
-        Page<City>cities=cityRepository.findByDistrictIn(districts.getContent(),pageable);
-        Page<Area>areas=areaRepository.findByCityIn(cities.getContent(),pageable);
+
+        Page<Area>areas=areaRepository.findByCity_District_State_Id(stateId,pageable);
 
         return areaMapper.stateDistrictCityAreaResponse(areas.getContent());
     }
 
-    public List<StateDistrictCityAreaResponse> getAreaOfAllState(PlatformUsers platformUser, int pageNo) {
+    public List<StateDistrictCityAreaResponse> getAreaOfAllState(int pageNo) {
         Pageable pageable= PageRequest.of(pageNo,5);
 
-        Page<State>states=stateRepository.findAll(pageable);
-        Page<District>districts=districtRepository.findByStateIn(states.getContent(),pageable);
-        Page<City>cities=cityRepository.findByDistrictIn(districts.getContent(),pageable);
-        Page<Area>areas=areaRepository.findByCityIn(cities.getContent(),pageable);
+        Page<Area>areas=areaRepository.findAll(pageable);
 
         return areaMapper.stateDistrictCityAreaResponseList(areas.getContent());
 
     }
+
+
+
 }

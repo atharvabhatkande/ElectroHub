@@ -1,9 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.mappers;
 
-import com.coditas.electricityservicemanagement.platform.dto.response.CityServiceAreaResponse;
-import com.coditas.electricityservicemanagement.platform.dto.response.DistrictCityServiceAreaResponse;
-import com.coditas.electricityservicemanagement.platform.dto.response.ServiceAreaResponse;
-import com.coditas.electricityservicemanagement.platform.dto.response.StateDistrictCityServiceAreaResponse;
+import com.coditas.electricityservicemanagement.platform.dto.response.*;
 import com.coditas.electricityservicemanagement.platform.entity.City;
 import com.coditas.electricityservicemanagement.platform.entity.District;
 import com.coditas.electricityservicemanagement.platform.entity.ServiceArea;
@@ -20,8 +17,8 @@ public class ServiceAreaMapper {
     public ServiceAreaResponse serviceAreaResponse(ServiceArea serviceArea){
         return ServiceAreaResponse.builder()
                 .areaName(serviceArea.getArea().getName())
-                .technicianEmail(serviceArea.getTechnician().getUsername())
-                .billerEmail(serviceArea.getBiller().getUsername())
+                .technicianEmail(serviceArea.getEmployee().getUsername())
+                .serviceType(serviceArea.getServiceType())
                 .build();
     }
 
@@ -68,5 +65,13 @@ public class ServiceAreaMapper {
                .stream()
                .map(this::stateDistrictCityServiceAreaResponse)
                .toList();
+    }
+
+    public EmployeeServiceAreaResponse employeeServiceAreaResponse(ServiceArea serviceArea){
+
+        return EmployeeServiceAreaResponse.builder()
+                .employeeId(serviceArea.getEmployee().getId())
+                .employeeName(serviceArea.getEmployee().getUsername())
+                .build();
     }
 }

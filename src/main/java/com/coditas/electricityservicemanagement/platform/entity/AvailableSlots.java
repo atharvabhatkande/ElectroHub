@@ -34,6 +34,4 @@ public class AvailableSlots {
     @Enumerated(EnumType.STRING)
     private AvailabilityStatus availabilityStatus;
 
-
-
 }

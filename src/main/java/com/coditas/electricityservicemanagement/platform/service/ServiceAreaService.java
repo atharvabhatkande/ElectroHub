@@ -26,6 +26,7 @@ import java.util.Objects;
 
 import static com.coditas.electricityservicemanagement.common.constants.ValidationConstants.*;
 import static com.coditas.electricityservicemanagement.platform.constants.AuthConstants.UNAUTHORIZED;
+import static com.coditas.electricityservicemanagement.platform.constants.AuthConstants.USER_NOT_FOUND;
 import static com.coditas.electricityservicemanagement.platform.constants.TenantConstants.NOT_FOUND;
 
 @Service
@@ -41,46 +42,27 @@ public class ServiceAreaService {
     private final ServiceAreaMapper serviceAreaMapper;
 
 
-    public SingleResponse addServiceArea(ServiceAreaRequest serviceAreaRequest, PlatformUsers platformUser) {
-        ServiceArea serviceArea=serviceAreaRepository.findByArea_Id(serviceAreaRequest.getAreaId())
-                .orElse(null);
+    public SingleResponse addServiceArea(ServiceAreaRequest serviceAreaRequest) {
+        PlatformUsers employee=platformUserRepository.findByUsername(serviceAreaRequest.getEmployeeEmail())
+                .orElseThrow(()->new NotFoundException(USER_NOT_FOUND));
         Area area=areaRepository.findById(serviceAreaRequest.getAreaId())
                 .orElseThrow(()->new NotFoundException(AREA+NOT_FOUND));
+        ServiceArea serviceArea=serviceAreaRepository.findByArea_IdAndEmployee_Id(serviceAreaRequest.getAreaId(),employee.getId())
+                .orElse(null);
 
         if(!Objects.isNull(serviceArea)){
             throw new NotFoundException(SERVICE_AREA+ALREADY_EXIST);
         }
         ServiceArea newServiceArea=ServiceArea.builder()
-                .technician(platformUser)
-                .biller(platformUser)
+                .employee(employee)
                 .area(area)
+                .serviceType(serviceAreaRequest.getServiceType())
                 .build();
 
             serviceAreaRepository.save(newServiceArea);
             return SingleResponse.builder()
                     .message(SERVICE_AREA_CREATED)
                     .build();
-    }
-
-    public SingleResponse assignTechnicianOrBiller(ServiceAreaAssignRequest serviceAreaAssignRequest) {
-       ServiceArea serviceArea=serviceAreaRepository.findById(serviceAreaAssignRequest.getServiceAreaId())
-               .orElseThrow(()->new NotFoundException(SERVICE_AREA+NOT_FOUND));
-      if(!Objects.isNull(serviceAreaAssignRequest.getTechnicianEmail())){
-          PlatformUsers technician=platformUserRepository.findByUsername(serviceAreaAssignRequest.getTechnicianEmail())
-                  .orElseThrow(()->new NotFoundException(TECHNICIAN_NOT_FOUND));
-           serviceArea.setTechnician(technician);
-      }
-        if(!Objects.isNull(serviceAreaAssignRequest.getBillerEmail())){
-            PlatformUsers biller=platformUserRepository.findByUsername(serviceAreaAssignRequest.getBillerEmail())
-                    .orElseThrow(()->new NotFoundException(BILLER_NOT_FOUND));
-            serviceArea.setBiller(biller);
-        }
-
-        serviceAreaRepository.save(serviceArea);
-
-        return SingleResponse.builder()
-                .message(TECHNICIAN_ASSIGNED)
-                .build();
     }
 
 
@@ -121,9 +103,9 @@ public class ServiceAreaService {
         if(higherRole==RoleType.STATE_HEAD && !Objects.equals(city.getDistrict().getState().getStateHead().getUsername(), platformUser.getUsername())){
             throw new AuthenticationException(UNAUTHORIZED);
         }
-        Page<Area> areas=areaRepository.findByCity_Id(cityId,pageable);
 
-        Page<ServiceArea>serviceAreaList=serviceAreaRepository.findByAreaIn(areas.getContent(),pageable);
+
+        Page<ServiceArea>serviceAreaList=serviceAreaRepository.findByArea_City_Id(cityId,pageable);
 
         return serviceAreaMapper.cityServiceAreaResponse(serviceAreaList.getContent());
     }
@@ -140,10 +122,8 @@ public class ServiceAreaService {
         if(higherRole==RoleType.STATE_HEAD && !Objects.equals(district.getState().getStateHead().getUsername(), platformUser.getUsername())){
             throw new AuthenticationException(UNAUTHORIZED);
         }
-        Page<City>cities=cityRepository.findByDistrict_Id(districtId,pageable);
 
-        Page<Area>areas=areaRepository.findByCityIn(cities.getContent(),pageable);
-        Page<ServiceArea>serviceAreas=serviceAreaRepository.findByAreaIn(areas.getContent(),pageable);
+        Page<ServiceArea>serviceAreas=serviceAreaRepository.findByArea_City_District_Id(districtId,pageable);
 
         return serviceAreaMapper.districtCityServiceAreaResponse(serviceAreas.getContent());
     }
@@ -157,21 +137,28 @@ public class ServiceAreaService {
             throw new AuthenticationException(UNAUTHORIZED);
         }
 
-        Page<District>districts=districtRepository.findByState_Id(stateId,pageable);
-        Page<City>cities=cityRepository.findByDistrictIn(districts.getContent(),pageable);
-        Page<Area>areas=areaRepository.findByCityIn(cities.getContent(),pageable);
-        Page<ServiceArea>serviceAreas=serviceAreaRepository.findByAreaIn(areas.getContent(),pageable);
+        Page<ServiceArea>serviceAreas=serviceAreaRepository.findByArea_City_District_State_Id(stateId,pageable);
 
         return serviceAreaMapper.stateDistrictCityServiceAreaResponse(serviceAreas.getContent());
     }
 
     public List<StateDistrictCityServiceAreaResponse> getServiceAreaOfAllState(int pageNo) {
         Pageable pageable= PageRequest.of(pageNo,5);
-        Page<State>states=stateRepository.findAll(pageable);
-        Page<District>districts=districtRepository.findByStateIn(states.getContent(),pageable);
-        Page<City>cities=cityRepository.findByDistrictIn(districts.getContent(),pageable);
-        Page<Area>areas=areaRepository.findByCityIn(cities.getContent(),pageable);
-        Page<ServiceArea>serviceAreas=serviceAreaRepository.findByAreaIn(areas.getContent(),pageable);
+
+        Page<ServiceArea>serviceAreas=serviceAreaRepository.findAll(pageable);
         return serviceAreaMapper.stateDistrictCityServiceAreaResponseList(serviceAreas.getContent());
+    }
+
+    public List<EmployeeServiceAreaResponse> getEmployeeOfServiceArea(String serviceType,Long areaId) {
+
+        Area area=areaRepository.findById(areaId)
+                .orElseThrow(()->new NotFoundException(AREA+NOT_FOUND));
+
+
+        List<ServiceArea>serviceAreas=serviceAreaRepository.findByArea_IdAndServiceType(areaId,ServiceType.valueOf(serviceType));
+
+        return serviceAreas.stream()
+                .map(serviceAreaMapper::employeeServiceAreaResponse)
+                .toList();
     }
 }

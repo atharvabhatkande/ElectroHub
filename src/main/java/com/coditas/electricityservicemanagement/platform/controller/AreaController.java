@@ -51,8 +51,8 @@ public class AreaController {
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
     @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<StateDistrictCityAreaResponse>>>getAreaOfAllState(@AuthenticationPrincipal PlatformUsers platformUser, @PathVariable int pageNo){
-        ApplicationResponse<List<StateDistrictCityAreaResponse>>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfAllState(platformUser,pageNo));
+    public ResponseEntity<ApplicationResponse<List<StateDistrictCityAreaResponse>>>getAreaOfAllState(@PathVariable int pageNo){
+        ApplicationResponse<List<StateDistrictCityAreaResponse>>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfAllState(pageNo));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
