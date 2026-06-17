@@ -63,7 +63,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET,CITY_STATE_HEAD).hasRole(RoleType.STATE_HEAD.name())
 
                         .requestMatchers(HttpMethod.GET,AREA_STATE_HEAD).hasRole(RoleType.STATE_HEAD.name())
-                        .requestMatchers(HttpMethod.GET,DISTRICT_STATE_HEAD).hasRole(RoleType.DISTRICT_HEAD.name())
+                        .requestMatchers(HttpMethod.GET,DISTRICT_STATE_HEAD).hasRole(RoleType.STATE_HEAD.name())
 
 
 
@@ -86,6 +86,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH,SERVICE_AREA).hasRole(RoleType.CITY_HEAD.name())
                         .requestMatchers(HttpMethod.GET,SERVICE_AREA).hasRole(RoleType.CITY_HEAD.name())
                         .requestMatchers(HttpMethod.GET,SERVICE_AREA_CITY_HEAD).hasRole(RoleType.CITY_HEAD.name())
+                        .requestMatchers(HttpMethod.GET,SERVICE_AREA_CITY_HEAD_2).hasRole(RoleType.CITY_HEAD.name())
+                        .requestMatchers(CITY_HEAD).hasRole(RoleType.CITY_HEAD.name())
 
 
 

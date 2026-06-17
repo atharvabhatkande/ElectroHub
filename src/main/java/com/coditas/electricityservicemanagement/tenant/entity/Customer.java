@@ -25,7 +25,7 @@ public class Customer {
     @Column(name = "customer_name")
     private String name;
 
-    @OneToMany(mappedBy = "customer")
+    @OneToMany(mappedBy = "customer",fetch = FetchType.EAGER)
     private List<CustomerAddress> customerAddressList=new ArrayList<>();
 
 }

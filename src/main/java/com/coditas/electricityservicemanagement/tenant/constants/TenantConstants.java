@@ -34,6 +34,7 @@ public  final class TenantConstants {
     public static final String CUSTOMER_ONBOARDED="Customer Onboarded successfully" ;
     public static final String CUSTOMER="Customer" ;
     public static final String CUSTOMER_ADDRESS_NOT_FOUND="Please add address" ;
+    public static final String CUSTOMER_ADDRESS_NOT_VALID="Please Select Correct Address" ;
 
 
 

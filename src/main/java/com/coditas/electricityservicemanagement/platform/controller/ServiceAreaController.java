@@ -1,7 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
-import com.coditas.electricityservicemanagement.platform.dto.request.ServiceAreaAssignRequest;
 import com.coditas.electricityservicemanagement.platform.dto.request.ServiceAreaRequest;
 import com.coditas.electricityservicemanagement.platform.dto.response.*;
 import com.coditas.electricityservicemanagement.platform.entity.PlatformUsers;
@@ -63,6 +62,5 @@ public class ServiceAreaController {
         ApplicationResponse<List<EmployeeServiceAreaResponse>>applicationResponse=new ApplicationResponse<>(serviceAreaService.getEmployeeOfServiceArea(serviceType,areaId));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
-
 
 }

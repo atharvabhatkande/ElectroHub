@@ -28,7 +28,6 @@ public class MeterConnectionController {
     public ResponseEntity<ApplicationResponse<List<MeterInstallationResponse>>>getMeterConnectionOfCustomer(@PathVariable Long customerId,@PathVariable int pageNo){
         ApplicationResponse<List<MeterInstallationResponse>>applicationResponse=new ApplicationResponse<>(meterConnectionService.getMeterConnectionOfCustomer(customerId,pageNo));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
-
     }
 
 

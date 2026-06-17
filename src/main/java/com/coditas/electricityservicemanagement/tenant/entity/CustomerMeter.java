@@ -19,8 +19,8 @@ public class CustomerMeter {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "connection_id")
-    private CustomerMeterConnection connection;
+    @JoinColumn(name = "customer_id")
+    private Customer customer;
 
     @Column(name = "meter_no")
     private String meterNo;
