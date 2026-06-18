@@ -13,4 +13,6 @@ public interface CustomerMeterRepository extends JpaRepository<CustomerMeter,Lon
     Optional<CustomerMeter> findByCustomerMeterConnection_Id(Long customerMeterConnectionId);
 
     List<CustomerMeter> findByCustomerMeterConnection_CustomerAddress_TenantArea_Name(String areaName);
+
+    Optional<CustomerMeter> findByMeterNo(String customerMeterNo);
 }

@@ -33,7 +33,6 @@ public class JwtUtil {
         key= Keys.hmacShaKeyFor(secret.getBytes());
         this.accessExpiration=accessExpiration;
         this.refreshExpiration=refreshExpiration;
-
     }
 
     public LoginResponseTokens generatePlatformTokens(PlatformUsers platformUser) {

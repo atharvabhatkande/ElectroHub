@@ -60,7 +60,7 @@ public class BillerService {
         TenantContext.setCurrentTenant(tenantId);
         TenantContext.setCurrentSchema(tenantSchemaResolver.getTenantSchema(tenantId));
 
-
+        return billerHelper.generateMeterReadings(customerMeterNo,biller);
 
     }
 }

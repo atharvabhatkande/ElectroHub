@@ -71,4 +71,12 @@ public class CustomerMeterService {
                 .map(customerMeterMapper::customerMeterResponseForBill)
                 .toList();
     }
+
+    public String getAreaNameFromCustomerMeter(String customerMeterNo) {
+
+        CustomerMeter customerMeter=customerMeterRepository.findByMeterNo(customerMeterNo)
+                .orElseThrow(()->new NotFoundException(CUSTOMER_METER+NOT_FOUND));
+
+        return customerMeter.getCustomerMeterConnection().getCustomerAddress().getTenantArea().getName();
+    }
 }
