@@ -26,4 +26,7 @@ public interface ServiceAreaRepository extends JpaRepository<ServiceArea,Long> {
     Optional<ServiceArea> findByArea_IdAndEmployee_Id(Long areaId, Long id);
 
     List<ServiceArea> findByArea_IdAndServiceType(Long areaId, ServiceType serviceType);
+
+
+   Optional<ServiceArea> findByArea_NameAndEmployee_Id(String areaName, Long id);
 }

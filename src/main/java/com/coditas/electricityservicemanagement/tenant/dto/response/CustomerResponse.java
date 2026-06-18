@@ -9,6 +9,5 @@ import lombok.*;
 @Builder
 public class CustomerResponse {
     private Long customerId;
-    private String customerName;
     private String customerEmail;
 }

@@ -1,11 +1,13 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
+import ch.qos.logback.classic.PatternLayout;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.platform.dto.response.*;
 import com.coditas.electricityservicemanagement.platform.entity.CustomerMeterConnectionRequest;
 import com.coditas.electricityservicemanagement.platform.entity.PlatformUsers;
 import com.coditas.electricityservicemanagement.platform.service.CityHeadService;
 import com.coditas.electricityservicemanagement.platform.service.CustomerMeterConnectionRequestService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -49,10 +51,10 @@ public class CityHeadController {
 
     }
 
-    @GetMapping("/area/{areaName}")
+    @GetMapping("/area")
     public ResponseEntity<ApplicationResponse<List<CustomerMeterConnectionResponseForArea>>>getAllCustomerMeterConnectionsOfArea(
             @RequestParam String connectionStatus,
-            @PathVariable String areaName,
+            @RequestParam String areaName,
             @RequestParam String tenantId,
             @RequestParam int pageNo,
             @AuthenticationPrincipal PlatformUsers cityHead
@@ -63,11 +65,15 @@ public class CityHeadController {
     }
 
 
-    @PostMapping("/meter-connection")
-    public ResponseEntity<ApplicationResponse<SingleResponse>>createCustomerMeterConnectionRequest(@RequestBody CustomerMeterConnectionRequestDto customerMeterConnectionRequestDto,@RequestParam String tenantId){
-        ApplicationResponse<SingleResponse>applicationResponse=new ApplicationResponse<>(customerMeterConnectionRequestService.createCustomerMeterConnectionRequest(customerMeterConnectionRequestDto,tenantId));
+    @PostMapping("/assign/technician")
+    public ResponseEntity<ApplicationResponse<SingleResponse>>assignTechnicianToMeterConnection(
+           @Valid @RequestBody CustomerMeterConnectionRequestDto customerMeterConnectionRequestDto,
+            @AuthenticationPrincipal PlatformUsers cityHead){
+        ApplicationResponse<SingleResponse>applicationResponse=new ApplicationResponse<>(customerMeterConnectionRequestService.createCustomerMeterConnectionRequest(customerMeterConnectionRequestDto,cityHead));
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
     }
+
+    //TODO : assign biller
 
 
 

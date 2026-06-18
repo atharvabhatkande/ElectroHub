@@ -25,6 +25,12 @@ public class Customer {
     @Column(name = "customer_name")
     private String name;
 
+    @Column(name = "mobile_no")
+    private String mobileNo;
+
+    @Column(name = "is_active")
+    private Boolean isActive;
+
     @OneToMany(mappedBy = "customer",fetch = FetchType.EAGER)
     private List<CustomerAddress> customerAddressList=new ArrayList<>();
 

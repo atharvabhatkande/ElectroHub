@@ -33,8 +33,8 @@ public class CrmController {
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
     }
 
-    @GetMapping("/tenant/{tenantId}/meter-details")
-    public ResponseEntity<ApplicationResponse<List<CrmMeterDetailsResponse>>>getMeterDetails(@PathVariable String tenantId){
+    @GetMapping("/tenant/meter-details")
+    public ResponseEntity<ApplicationResponse<List<CrmMeterDetailsResponse>>>getMeterDetails(@RequestParam String tenantId){
         ApplicationResponse<List<CrmMeterDetailsResponse>>applicationResponse=new ApplicationResponse<>(crmService.getMeterDetails(tenantId));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
 

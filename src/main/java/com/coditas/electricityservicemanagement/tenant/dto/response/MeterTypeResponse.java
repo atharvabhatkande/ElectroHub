@@ -8,7 +8,7 @@ import lombok.*;
 @NoArgsConstructor
 @Builder
 public class MeterTypeResponse {
-
+    private Long meterTypeId;
     private String meterTypeName;
     private String description;
 }

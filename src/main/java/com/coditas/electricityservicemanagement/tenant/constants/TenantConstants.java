@@ -40,7 +40,12 @@ public  final class TenantConstants {
 
     public static final String CUSTOMER_METER_CONNECTION="Connection Request Already Exist" ;
     public static final String CUSTOMER_METER_CONNECTION_NOT_FOUND="Connection Request Already Exist" ;
-    public static final String CUSTOMER_METER_CONNECTION_CREATED="Connection Request Created Successfully" ;
+    public static final String CUSTOMER_METER_CONNECTION_CREATED="Connection Request Created" ;
+
+
+
+        public static final String CUSTOMER_METER="Customer Meter" ;
+        public static final String CUSTOMER_METER_INSTALLED="Customer Meter installed Successfully" ;
 
 
 

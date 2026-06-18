@@ -17,6 +17,10 @@ public class MeterReadingPhoto {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne
+    @JoinColumn(name = "meter_reading_id")
+    private MeterReading meterReading;
+
     @Column(name = "photo_url")
     private String photoUrl;
 

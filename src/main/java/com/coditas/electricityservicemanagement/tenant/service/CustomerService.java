@@ -61,6 +61,8 @@ public class CustomerService {
         Customer newCustomer=Customer.builder()
                 .username(customerOnBoardRequest.getUsername())
                 .name(customerOnBoardRequest.getCustomerName())
+                .mobileNo(customerOnBoardRequest.getMobileNo())
+                .isActive(true)
                 .build();
         customerRepository.save(newCustomer);
 
@@ -70,6 +72,8 @@ public class CustomerService {
                 .tenantDistrict(tenantDistrict)
                 .tenantCity(tenantCity)
                 .tenantArea(tenantArea)
+                .addressLine(customerOnBoardRequest.getAddressLine())
+                .landMark(customerOnBoardRequest.getLandMark())
                 .build();
 
       customerAddressRepository.save(customerAddress);

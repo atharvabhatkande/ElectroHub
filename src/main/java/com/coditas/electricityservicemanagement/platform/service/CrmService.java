@@ -9,7 +9,6 @@ import com.coditas.electricityservicemanagement.common.exception.NotFoundExcepti
 import com.coditas.electricityservicemanagement.helper.CrmHelper;
 import com.coditas.electricityservicemanagement.platform.dto.request.CustomerOnBoardRequest;
 import com.coditas.electricityservicemanagement.platform.dto.response.CrmMeterDetailsResponse;
-import com.coditas.electricityservicemanagement.platform.dto.response.ErrorResponse;
 import com.coditas.electricityservicemanagement.platform.entity.MasterCustomer;
 import com.coditas.electricityservicemanagement.platform.entity.PlatformUsers;
 import com.coditas.electricityservicemanagement.platform.entity.Tenant;
@@ -18,9 +17,6 @@ import com.coditas.electricityservicemanagement.platform.repository.MasterCustom
 import com.coditas.electricityservicemanagement.platform.repository.PlatformUserRepository;
 import com.coditas.electricityservicemanagement.platform.repository.TenantRepository;
 import com.coditas.electricityservicemanagement.tenant.dto.request.MeterConnectionRequest;
-import com.coditas.electricityservicemanagement.tenant.repository.MeterBillingPlanRepository;
-import com.coditas.electricityservicemanagement.tenant.service.CustomerService;
-import com.coditas.electricityservicemanagement.tenant.service.MeterBillingPlanService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

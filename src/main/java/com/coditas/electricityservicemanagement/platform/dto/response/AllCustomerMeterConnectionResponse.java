@@ -11,7 +11,6 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class AllCustomerMeterConnectionResponse {
-    private Long customerId;
     private String customerName;
     private String customerEmail;
 

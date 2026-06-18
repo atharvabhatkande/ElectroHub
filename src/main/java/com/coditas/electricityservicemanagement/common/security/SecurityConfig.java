@@ -99,6 +99,10 @@ public class SecurityConfig {
                         .requestMatchers(TENANT).hasRole(RoleType.SALES.name())
                         .requestMatchers(HttpMethod.GET,PORTFOLIO).hasRole(RoleType.SALES.name())
 
+                        //technician
+                        .requestMatchers(TECHNICIAN).hasRole(RoleType.TECHNICIAN.name())
+
+
 
 
                         //tenant

@@ -13,4 +13,5 @@ public class CustomerAddressResponse {
     private String city;
     private String area;
     private String pincode;
+    private String addressLine;
 }

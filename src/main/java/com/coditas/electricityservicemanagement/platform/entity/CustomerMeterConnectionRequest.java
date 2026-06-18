@@ -27,8 +27,15 @@ public class CustomerMeterConnectionRequest {
     @JoinColumn(name = "technician_id")
     private PlatformUsers technician;
 
-    @Column(name = "customer_address_id")
-    private Long customerAddressId;
+    @Column(name = "tenant_id")
+    private String tenantId;
+
+    @ManyToOne
+    @JoinColumn(name = "assigned_by")
+    private PlatformUsers assignedBy;
+
+    @Column(name = "customer_meter_connection_id")
+    private Long customerMeterConnectionId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "request_status")

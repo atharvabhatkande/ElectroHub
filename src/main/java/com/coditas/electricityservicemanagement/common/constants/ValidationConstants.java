@@ -48,6 +48,12 @@ public final  class ValidationConstants {
 
 
 
+    public static final String METER_CONNECTION_REQUEST_EXIST="Meter Connection Request Already exist";
+    public static final String METER_CONNECTION_REQUEST_CREATED="Meter Connection Request Created";
+    public static final String METER_CONNECTION_REQUEST_NOT_FOUND="Meter Connection Request Not Found";
+
+
+
 
 
 

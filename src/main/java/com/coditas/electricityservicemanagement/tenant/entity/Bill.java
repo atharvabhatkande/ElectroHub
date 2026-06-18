@@ -39,5 +39,18 @@ public class Bill {
     @Column(name = "generated_at")
     private LocalDateTime generatedAt;
 
+    @Column(name = "units_consumed")
+    private Long unitsConsumed;
 
+    @Column(name = "fixed_charge")
+    private Long fixedCharge;
+
+    @Column(name = "rate_per_unit")
+    private Long ratePerUnit;
+
+    @Column(name = "bill_number")
+    private String billNumber;
+
+    @Column(name = "paid_at")
+    private LocalDateTime paidAt;
 }

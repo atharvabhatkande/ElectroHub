@@ -8,9 +8,9 @@ import lombok.*;
 @NoArgsConstructor
 @Builder
 public class CustomerMeterConnectionResponseForArea {
-    private Long customerAddressId;
-    private Long customerId;
-    private String customerName;
+    private Long customerMeterConnectionId;
+    private String customerEmail;
+    private Long meterTypeId;
     private String meterType;
     private String meterDescription;
 }

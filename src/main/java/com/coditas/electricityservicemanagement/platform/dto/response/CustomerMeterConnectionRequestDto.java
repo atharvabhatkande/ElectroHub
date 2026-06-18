@@ -1,6 +1,11 @@
 package com.coditas.electricityservicemanagement.platform.dto.response;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
+
+import static com.coditas.electricityservicemanagement.common.constants.ValidationConstants.*;
 
 @Getter
 @Setter
@@ -8,12 +13,15 @@ import lombok.*;
 @NoArgsConstructor
 @Builder
 public class CustomerMeterConnectionRequestDto {
+    @NotBlank(message = NOT_BLANK)
+    @NotNull(message = NOT_NULL)
+    @Email(message = EMAIL)
     private String customerEmail;
-
+    @NotNull(message = NOT_NULL)
+    private Long customerMeterConnectionId;
+    @NotNull(message = NOT_NULL)
     private Long technicianId;
-
-    private Long areaId;
-
-
-
+    @NotBlank(message = NOT_BLANK)
+    @NotNull(message = NOT_NULL)
+    private String tenantId;
 }

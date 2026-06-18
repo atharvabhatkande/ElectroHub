@@ -15,7 +15,6 @@ public class CustomerAddress {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
     @ManyToOne
     @JoinColumn(name = "customer_id")
     private Customer customer;
@@ -35,4 +34,10 @@ public class CustomerAddress {
     @ManyToOne
     @JoinColumn(name = "area_id")
     private TenantArea tenantArea;
+
+    @Column(name = "address_line")
+    private String addressLine;
+
+    @Column(name = "landmark")
+    private String landMark;
 }

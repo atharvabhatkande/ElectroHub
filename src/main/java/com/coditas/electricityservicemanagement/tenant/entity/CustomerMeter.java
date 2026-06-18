@@ -22,7 +22,11 @@ public class CustomerMeter {
     @JoinColumn(name = "customer_id")
     private Customer customer;
 
-    @Column(name = "meter_no")
+    @ManyToOne
+    @JoinColumn(name = "customer_meter_connection_id")
+    private CustomerMeterConnection customerMeterConnection;
+
+    @Column(name = "meter_no",unique = true)
     private String meterNo;
 
     @Column(name = "installation_date")

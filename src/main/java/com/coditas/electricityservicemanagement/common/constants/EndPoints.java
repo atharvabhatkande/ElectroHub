@@ -55,6 +55,10 @@ public final class EndPoints {
 
     public static final String CITY_HEAD="/platform/city-head/**";
 
+    //technician
+    public static final String TECHNICIAN="/platform/technician/**";
+
+
 
 
 

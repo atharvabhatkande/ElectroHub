@@ -4,10 +4,7 @@ import com.coditas.electricityservicemanagement.common.dto.response.SingleRespon
 import com.coditas.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.coditas.electricityservicemanagement.common.exception.AuthorizationException;
 import com.coditas.electricityservicemanagement.common.exception.NotFoundException;
-import com.coditas.electricityservicemanagement.platform.dto.response.AllCustomerMeterConnectionResponse;
-import com.coditas.electricityservicemanagement.platform.dto.response.CustomerMeterConnectionResponse;
-import com.coditas.electricityservicemanagement.platform.dto.response.CustomerMeterConnectionResponseForArea;
-import com.coditas.electricityservicemanagement.platform.dto.response.ErrorResponse;
+import com.coditas.electricityservicemanagement.platform.dto.response.*;
 import com.coditas.electricityservicemanagement.tenant.dto.request.MeterConnectionRequest;
 import com.coditas.electricityservicemanagement.tenant.dto.response.MeterInstallationResponse;
 import com.coditas.electricityservicemanagement.tenant.entity.*;
@@ -109,5 +106,12 @@ public class MeterConnectionService {
         Pageable pageable=PageRequest.of(pageNo,5);
         Page<CustomerMeterConnection>customerMeterConnections=meterConnectionRepository.findByCustomerAddress_TenantArea_NameAndConnectionStatus(areaName,MeterConnectionStatus.valueOf(connectionStatus),pageable);
         return customerMeterConnections.stream().map(meterMapper::customerMeterConnectionResponseForArea).toList();
+    }
+
+    public CustomerDetailsForInstallation getCustomerDetailsForInstallation(Long customerMeterConnectionId,Long customerMeterConnectionRequestId) {
+        CustomerMeterConnection customerMeterConnection=meterConnectionRepository.findById(customerMeterConnectionId)
+                .orElseThrow(()->new NotFoundException(CUSTOMER_METER_CONNECTION_NOT_FOUND));
+
+        return meterMapper.customerDetailsForInstallation(customerMeterConnection,customerMeterConnectionRequestId);
     }
 }

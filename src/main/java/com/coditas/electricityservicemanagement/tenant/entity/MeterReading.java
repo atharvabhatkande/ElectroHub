@@ -24,9 +24,12 @@ public class MeterReading {
     @Column(name = "captured_by")
     private Long capturedBy;
 
-    @Column(name = "units_consumed")
-    private long unitsConsumed;
+    @Column(name = "current_reading")
+    private Long currentReading;
+
+    @Column(name = "previous_reading")
+    private Long previousReading;
 
     @Column(name = "reading_date")
-    private LocalDateTime reading_date;
+    private LocalDateTime readingDate;
 }

@@ -23,6 +23,9 @@ public class CustomerOnBoardRequest {
     @NotBlank(message = NOT_BLANK)
     private String customerName;
     @NotNull(message = NOT_NULL)
+    @NotBlank(message = NOT_BLANK)
+    private String mobileNo;
+    @NotNull(message = NOT_NULL)
     private Long stateId;
     @NotNull(message = NOT_NULL)
     private Long districtId;
@@ -32,5 +35,7 @@ public class CustomerOnBoardRequest {
     private Long areaId;
     @NotNull(message = NOT_NULL)
     @NotBlank(message = NOT_BLANK)
-    private String fullAddress;
+    private String addressLine;
+    private String landMark;
+
 }

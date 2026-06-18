@@ -4,6 +4,13 @@ import com.coditas.electricityservicemanagement.platform.entity.CustomerMeterCon
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+import java.util.Optional;
+
 @Repository
 public interface CustomerMeterConnectionRequestRepository extends JpaRepository<CustomerMeterConnectionRequest,Long> {
+    Optional<CustomerMeterConnectionRequest> findByTenantIdAndCustomerMeterConnectionId(String tenantId, Long customerMeterConnectionId);
+
+
+    List<CustomerMeterConnectionRequest> findByTechnician_IdAndTenantId(Long id, String tenantId);
 }

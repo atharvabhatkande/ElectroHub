@@ -20,4 +20,18 @@ public class MeterType {
 
     @Column(name = "description")
     private String description;
+
+    @Column(name = "rate_per_unit")
+    private double ratePerUnit;
+
+    @Column(name = "fixed_charge")
+    private double fixedCharge;
+
+    @Column(name = "photos_required")
+    private int photosRequired;
+
+    @Column(name = "photos_interval")
+    private int photosInterval;
+
+
 }

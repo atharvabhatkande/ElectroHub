@@ -1,9 +1,6 @@
 package com.coditas.electricityservicemanagement.tenant.mappers;
 
-import com.coditas.electricityservicemanagement.platform.dto.response.AllCustomerMeterConnectionResponse;
-import com.coditas.electricityservicemanagement.platform.dto.response.CustomerMeterConnectionResponse;
-import com.coditas.electricityservicemanagement.platform.dto.response.CustomerMeterConnectionResponseForArea;
-import com.coditas.electricityservicemanagement.platform.dto.response.CustomerMeterResponse;
+import com.coditas.electricityservicemanagement.platform.dto.response.*;
 import com.coditas.electricityservicemanagement.tenant.dto.response.CustomerAddressResponse;
 import com.coditas.electricityservicemanagement.tenant.dto.response.CustomerResponse;
 import com.coditas.electricityservicemanagement.tenant.dto.response.MeterInstallationResponse;
@@ -23,7 +20,6 @@ public class MeterMapper {
         return MeterInstallationResponse.builder()
                 .customerResponse(CustomerResponse.builder()
                         .customerId(customerMeterConnection.getCustomer().getId())
-                        .customerName(customerMeterConnection.getCustomer().getName())
                         .customerEmail(customerMeterConnection.getCustomer().getUsername())
                         .build())
                 .meterTypeResponse(MeterTypeResponse.builder()
@@ -45,9 +41,9 @@ public class MeterMapper {
     public CustomerMeterConnectionResponse customerMeterConnectionResponse(CustomerMeterConnection customerMeterConnection){
 
         return CustomerMeterConnectionResponse.builder()
-                .customerAddressId(customerMeterConnection.getCustomerAddress().getId())
-                .customerId(customerMeterConnection.getCustomer().getId())
-                .customerName(customerMeterConnection.getCustomer().getName())
+                .customerMeterConnectionId(customerMeterConnection.getId())
+                .customerEmail(customerMeterConnection.getCustomer().getUsername())
+                .meterTypeId(customerMeterConnection.getMeterType().getId())
                 .meterType(customerMeterConnection.getMeterType().getName())
                 .meterDescription(customerMeterConnection.getMeterType().getDescription())
                 .customerArea(customerMeterConnection.getCustomerAddress().getTenantArea().getName())
@@ -64,7 +60,6 @@ public class MeterMapper {
 
         List<CustomerMeterResponse>customerMeterResponses=customerMeterConnections.stream().map(this::customerMeterResponse).toList();
         return AllCustomerMeterConnectionResponse.builder()
-                .customerId(customer.getId())
                 .customerName(customer.getName())
                 .customerEmail(customer.getUsername())
                 .meters(customerMeterResponses)
@@ -73,7 +68,9 @@ public class MeterMapper {
 
     public CustomerMeterResponse customerMeterResponse(CustomerMeterConnection customerMeterConnection){
         return CustomerMeterResponse.builder()
+                .customerMeterConnectionId(customerMeterConnection.getId())
                 .meterType(customerMeterConnection.getMeterType().getName())
+                .meterTypeId(customerMeterConnection.getMeterType().getId())
                 .meterDescription(customerMeterConnection.getMeterType().getDescription())
                 .customerArea(customerMeterConnection.getCustomerAddress().getTenantArea().getName())
                 .build();
@@ -82,11 +79,29 @@ public class MeterMapper {
     public CustomerMeterConnectionResponseForArea customerMeterConnectionResponseForArea(CustomerMeterConnection customerMeterConnection){
 
         return CustomerMeterConnectionResponseForArea.builder()
-                .customerAddressId(customerMeterConnection.getCustomerAddress().getId())
-                .customerId(customerMeterConnection.getCustomer().getId())
-                .customerName(customerMeterConnection.getCustomer().getName()).
+                .customerMeterConnectionId(customerMeterConnection.getId())
+                .customerEmail(customerMeterConnection.getCustomer().getUsername()).
                 meterType(customerMeterConnection.getMeterType().getName())
+                .meterTypeId(customerMeterConnection.getMeterType().getId())
                 .meterDescription(customerMeterConnection.getMeterType().getDescription())
                 .build();
+    }
+
+    public CustomerDetailsForInstallation customerDetailsForInstallation(CustomerMeterConnection customerMeterConnection,Long customerMeterConnectionRequestId){
+
+        return CustomerDetailsForInstallation.builder()
+                .meterConnectionRequestId(customerMeterConnectionRequestId)
+                .meterConnectionId(customerMeterConnection.getId())
+                .customerName(customerMeterConnection.getCustomer().getName()).
+                customerEmail(customerMeterConnection.getCustomer().getUsername())
+                .meterType(customerMeterConnection.getMeterType().getName())
+                .address(CustomerAddressResponse.builder()
+                        .state(customerMeterConnection.getCustomerAddress().getTenantState().getName())
+                        .district(customerMeterConnection.getCustomerAddress().getTenantDistrict().getName())
+                        .city(customerMeterConnection.getCustomerAddress().getTenantCity().getName())
+                        .area(customerMeterConnection.getCustomerAddress().getTenantArea().getName())
+                        .pincode(customerMeterConnection.getCustomerAddress().getTenantArea().getPincode())
+                        .addressLine(customerMeterConnection.getCustomerAddress().getAddressLine())
+                        .build()).build();
     }
 }
