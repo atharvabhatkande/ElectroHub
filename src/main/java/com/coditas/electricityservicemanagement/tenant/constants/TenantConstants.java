@@ -47,6 +47,12 @@ public  final class TenantConstants {
         public static final String CUSTOMER_METER="Customer Meter" ;
         public static final String CUSTOMER_METER_INSTALLED="Customer Meter installed Successfully" ;
 
+        public static final String METER_READING_GENERATED="Meter Reading generated" ;
+        public static final String METER_READING_NOT_FOUND="Meter Reading Not Found" ;
+
+        public static final String METER_BILL="Meter Bill" ;
+        public static final String BILL_GENERATED="Bill Generated Successfully" ;
+
 
 
 

@@ -1,0 +1,3 @@
+
+ALTER TABLE bill
+    ADD amount DOUBLE PRECISION;

@@ -42,11 +42,14 @@ public class Bill {
     @Column(name = "units_consumed")
     private Long unitsConsumed;
 
+    @Column(name = "amount")
+    private Double amount;
+
     @Column(name = "fixed_charge")
-    private Long fixedCharge;
+    private Double fixedCharge;
 
     @Column(name = "rate_per_unit")
-    private Long ratePerUnit;
+    private Double ratePerUnit;
 
     @Column(name = "bill_number")
     private String billNumber;

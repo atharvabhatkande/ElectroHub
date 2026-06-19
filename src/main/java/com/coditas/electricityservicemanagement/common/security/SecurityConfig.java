@@ -103,6 +103,12 @@ public class SecurityConfig {
                         .requestMatchers(TECHNICIAN).hasRole(RoleType.TECHNICIAN.name())
 
 
+                        .requestMatchers(BILLER).hasRole(RoleType.BILLER.name())
+
+
+
+
+
 
 
                         //tenant

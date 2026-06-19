@@ -2,6 +2,7 @@ package com.coditas.electricityservicemanagement.platform.service;
 
 import com.coditas.electricityservicemanagement.common.config.TenantContext;
 import com.coditas.electricityservicemanagement.common.config.TenantSchemaResolver;
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AuthorizationException;
 import com.coditas.electricityservicemanagement.common.exception.NotFoundException;
@@ -15,6 +16,9 @@ import com.coditas.electricityservicemanagement.platform.entity.Tenant;
 import com.coditas.electricityservicemanagement.platform.enums.RoleType;
 import com.coditas.electricityservicemanagement.platform.repository.ServiceAreaRepository;
 import com.coditas.electricityservicemanagement.platform.repository.TenantRepository;
+import com.coditas.electricityservicemanagement.tenant.dto.request.CustomerMeterBillRequest;
+import com.coditas.electricityservicemanagement.tenant.dto.request.MeterReadingRequest;
+import com.coditas.electricityservicemanagement.tenant.dto.response.MeterReadingResponseForBiller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -34,8 +38,7 @@ public class BillerService {
     private final TenantSchemaResolver tenantSchemaResolver;
     private final BillerHelper billerHelper;
     public List<CustomerMeterResponseForBill> getAllCustomerMeterForBilling(String tenantId, String areaName, PlatformUsers biller) {
-        Tenant tenant=tenantRepository.findById(tenantId)
-                .orElseThrow(()->new NotFoundException(TENANT+NOT_FOUND));
+        verifyTenant(tenantId);
 
         ServiceArea serviceArea=serviceAreaRepository.findByArea_NameAndEmployee_Id(areaName,biller.getId())
                 .orElseThrow(()->new NotFoundException(SERVICE_AREA+NOT_FOUND));
@@ -46,21 +49,40 @@ public class BillerService {
             throw new AuthorizationException(UNAUTHORIZED);
         }
 
-        TenantContext.setCurrentTenant(tenantId);
-        TenantContext.setCurrentSchema(tenantSchemaResolver.getTenantSchema(tenantId));
-
-
+        changeSchema(tenantId);
         return billerHelper.getAllCustomerMeterForBilling(areaName);
 
     }
 
-    public SingleResponse generateMeterReadings(String tenantId, String customerMeterNo, PlatformUsers biller) {
-        Tenant tenant=tenantRepository.findById(tenantId)
-                .orElseThrow(()->new NotFoundException(TENANT+NOT_FOUND));
-        TenantContext.setCurrentTenant(tenantId);
-        TenantContext.setCurrentSchema(tenantSchemaResolver.getTenantSchema(tenantId));
-
-        return billerHelper.generateMeterReadings(customerMeterNo,biller);
+    public SingleResponse generateMeterReadings(String tenantId, MeterReadingRequest meterReadingRequest, PlatformUsers biller) {
+        verifyTenant(tenantId);
+        changeSchema(tenantId);
+        return billerHelper.generateMeterReadings(meterReadingRequest,biller);
 
     }
+
+    public SingleResponse generateMeterBill(String tenantId, CustomerMeterBillRequest customerMeterBillRequest, PlatformUsers biller) {
+        verifyTenant(tenantId);
+        changeSchema(tenantId);
+
+        return billerHelper.generateMeterBill(customerMeterBillRequest,biller);
+    }
+
+    public PageResponse<MeterReadingResponseForBiller> getMeterReadings(String tenantId, String areaName, PlatformUsers biller, Long billerId, int page, int size, String name, String sortDirection) {
+        verifyTenant(tenantId);
+        changeSchema(tenantId);
+        return billerHelper.getMeterReadings(areaName,biller,billerId,page,size,name,sortDirection);
+    }
+
+    private void verifyTenant(String tenantId){
+        Tenant tenant=tenantRepository.findById(tenantId)
+                .orElseThrow(()->new NotFoundException(TENANT+NOT_FOUND));
+    }
+
+    private void changeSchema(String tenantId){
+        TenantContext.setCurrentTenant(tenantId);
+        TenantContext.setCurrentSchema(tenantSchemaResolver.getTenantSchema(tenantId));
+    }
+
+
 }
