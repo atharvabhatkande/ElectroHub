@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApplicationResponse<List<ErrorResponse>>> handleAuthenticationException(Exception e){
         ErrorResponse errorResponse=new ErrorResponse(e.getMessage(), LocalDateTime.now(), HttpStatus.UNAUTHORIZED.value());
         ApplicationResponse<List<ErrorResponse>> applicationResponse=new ApplicationResponse<>(List.of(errorResponse));
-        return new ResponseEntity<>(applicationResponse,HttpStatus.CONFLICT);
+        return new ResponseEntity<>(applicationResponse,HttpStatus.UNAUTHORIZED);
     }
 
     @ExceptionHandler(ForbiddenException.class)
@@ -44,6 +44,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({SqlException.class, SQLException.class})
     public ResponseEntity<ApplicationResponse<List<ErrorResponse>>> handleSqlException(Exception e){
+        ErrorResponse errorResponse=new ErrorResponse(e.getMessage(), LocalDateTime.now(), HttpStatus.INTERNAL_SERVER_ERROR.value());
+        ApplicationResponse<List<ErrorResponse>> applicationResponse=new ApplicationResponse<>(List.of(errorResponse));
+        return new ResponseEntity<>(applicationResponse,HttpStatus.INTERNAL_SERVER_ERROR);
+    }
+
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<ApplicationResponse<List<ErrorResponse>>> handleRuntimeException(RuntimeException e){
         ErrorResponse errorResponse=new ErrorResponse(e.getMessage(), LocalDateTime.now(), HttpStatus.INTERNAL_SERVER_ERROR.value());
         ApplicationResponse<List<ErrorResponse>> applicationResponse=new ApplicationResponse<>(List.of(errorResponse));
         return new ResponseEntity<>(applicationResponse,HttpStatus.INTERNAL_SERVER_ERROR);
