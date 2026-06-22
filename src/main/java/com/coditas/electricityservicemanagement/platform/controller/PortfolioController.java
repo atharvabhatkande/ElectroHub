@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.platform.dto.request.PortfolioAssignRequest;
 import com.coditas.electricityservicemanagement.platform.dto.request.PortfolioUpdateRequest;
@@ -29,9 +30,15 @@ public class PortfolioController {
 
     }
 
-    @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<PortfolioResponse>>>getAllPortfolios(@PathVariable int pageNo,@AuthenticationPrincipal PlatformUsers platformUser){
-        ApplicationResponse<List<PortfolioResponse>>applicationResponse=new ApplicationResponse<>(portfolioService.getAllPortfolios(pageNo,platformUser));
+    @GetMapping
+    public ResponseEntity<ApplicationResponse<PageResponse<PortfolioResponse>>>getAllPortfolios(
+            @AuthenticationPrincipal PlatformUsers platformUser,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+            ){
+        ApplicationResponse<PageResponse<PortfolioResponse>>applicationResponse=new ApplicationResponse<>(portfolioService.getAllPortfolios(page,platformUser,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
 
     }

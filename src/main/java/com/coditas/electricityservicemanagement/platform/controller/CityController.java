@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.platform.dto.request.CityHeadAssignRequest;
 import com.coditas.electricityservicemanagement.platform.dto.request.CityRequest;
@@ -27,9 +28,15 @@ public class CityController {
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
     }
 
-    @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<StateDistrictCityResponse>>>getAllCitiesOfALlStates(@PathVariable int pageNo){
-        ApplicationResponse<List<StateDistrictCityResponse>>applicationResponse=new ApplicationResponse<>(cityService.getALlCityOfAllStates(pageNo));
+    @GetMapping
+    public ResponseEntity<ApplicationResponse<PageResponse<StateDistrictCityResponse>>>getAllCitiesOfALlStates(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+
+    ){
+        ApplicationResponse<PageResponse<StateDistrictCityResponse>>applicationResponse=new ApplicationResponse<>(cityService.getALlCityOfAllStates(page,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 

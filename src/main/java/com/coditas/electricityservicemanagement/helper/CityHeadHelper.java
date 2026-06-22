@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.helper;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.platform.dto.response.AllCustomerMeterConnectionResponse;
 import com.coditas.electricityservicemanagement.platform.dto.response.CustomerMeterConnectionResponse;
 import com.coditas.electricityservicemanagement.platform.dto.response.CustomerMeterConnectionResponseForArea;
@@ -16,15 +17,15 @@ public class CityHeadHelper {
     private final MeterConnectionService meterConnectionService;
 
 
-    public List<CustomerMeterConnectionResponse> getCustomerMeterConnections(String connectionStatus, String username, Long areaId, int pageNo) {
-        return meterConnectionService.getCustomerMeterConnections(connectionStatus,username,areaId,pageNo);
+    public PageResponse<CustomerMeterConnectionResponse> getCustomerMeterConnections(String connectionStatus, String username, Long areaId, int pageNo,int size,String name,String sortDirection) {
+        return meterConnectionService.getCustomerMeterConnections(connectionStatus,username,areaId,pageNo,size,name,sortDirection);
     }
 
-    public List<AllCustomerMeterConnectionResponse> getAllCustomerMeterConnections(String connectionStatus, String cityName, int pageNo) {
-        return meterConnectionService.getAllCustomerMeterConnections(connectionStatus,cityName,pageNo);
+    public PageResponse<AllCustomerMeterConnectionResponse> getAllCustomerMeterConnections(String connectionStatus, String cityName, int pageNo,int size,String name,String sortDirection) {
+        return meterConnectionService.getAllCustomerMeterConnections(connectionStatus,cityName,pageNo,size,name,sortDirection);
     }
 
-    public List<CustomerMeterConnectionResponseForArea> getCustomerMeterConnectionsOfArea(String connectionStatus, String areaName, int pageNo) {
-        return meterConnectionService.getCustomerMeterConnectionsOfArea(connectionStatus,areaName,pageNo);
+    public PageResponse<CustomerMeterConnectionResponseForArea> getCustomerMeterConnectionsOfArea(String connectionStatus, String areaName, int pageNo,int size,String name,String sortDirection) {
+        return meterConnectionService.getCustomerMeterConnectionsOfArea(connectionStatus,areaName,pageNo,size,name,sortDirection);
     }
 }

@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.helper;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.platform.dto.request.CustomerOnBoardRequest;
 import com.coditas.electricityservicemanagement.platform.dto.response.CrmMeterDetailsResponse;
@@ -26,8 +27,8 @@ public class CrmHelper {
         return customerService.addCustomer(customerOnBoardRequest);
     }
 
-    public List<CrmMeterDetailsResponse> getMeterDetailsForCrm(){
-        return meterTypeService.getMeterDetailsForCrm();
+    public PageResponse<CrmMeterDetailsResponse> getMeterDetailsForCrm(int page,int size,String name,String sortDirection){
+        return meterTypeService.getMeterDetailsForCrm(page,size,name,sortDirection);
     }
 
     public SingleResponse createMeterConnection(MeterConnectionRequest meterConnectionRequest) {

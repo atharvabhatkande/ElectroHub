@@ -1,6 +1,7 @@
 package com.coditas.electricityservicemanagement.platform.service;
 
 import com.coditas.electricityservicemanagement.common.dto.request.InvitationRequest;
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.coditas.electricityservicemanagement.common.exception.AuthenticationException;
@@ -23,6 +24,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -72,12 +74,19 @@ public class DistrictService {
     }
 
 
-    public List<DistrictResponse> getALlDistricts(int pageNo) {
-        Pageable pageable= PageRequest.of(pageNo,5);
-        return districtRepository.findAll(pageable)
-                .stream()
+    public PageResponse<DistrictResponse> getALlDistricts(int page,int size,String name,String sortDirection) {
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
+        Pageable pageable= PageRequest.of(page,size,sort);
+        Page<District>districts= districtRepository.findAll(pageable);
+
+        List<DistrictResponse>districtResponses=districts.getContent().stream()
                 .map(districtMapper::toDto)
                 .toList();
+
+
+        return new PageResponse<>(districtResponses,page,size,districts.getTotalElements(),districts.getTotalPages(),districts.isLast());
     }
 
     public DistrictResponse getDistrict(Long districtId,PlatformUsers platformUser) {
@@ -121,8 +130,12 @@ public class DistrictService {
                 .build();
     }
 
-    public List<DistrictResponse> getALlDistrictsOfState(Long stateId, int pageNo,PlatformUsers platformUser) {
-        Pageable pageable= PageRequest.of(pageNo,5);
+    public PageResponse<DistrictResponse> getALlDistrictsOfState(Long stateId, int pageNo,PlatformUsers platformUser,int size,String name,String sortDirection) {
+
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
+        Pageable pageable= PageRequest.of(pageNo,size,sort);
         State state= stateRepository.findById(stateId)
                 .orElseThrow(()->new NotFoundException(String.format(STATE+" "+NOT_FOUND)));
         RoleType higherRole=RoleType.getHighestPriorityRole(platformUser.getRoles());
@@ -133,10 +146,13 @@ public class DistrictService {
                 throw new AuthenticationException(UNAUTHORIZED);
             }
             Page<District> districtList=districtRepository.findByState_Id(stateHeadState.getId(),pageable);
-            return districtList.stream().map(districtMapper::toDto).toList();
+            List<DistrictResponse>districtResponses= districtList.stream().map(districtMapper::toDto).toList();
+            return new PageResponse<>(districtResponses,pageNo,size,districtList.getTotalElements(),districtList.getTotalPages(),districtList.isLast());
+
         }else{
             Page<District>districtList=districtRepository.findByState_Id(stateId,pageable);
-            return districtList.stream().map(districtMapper::toDto).toList();
+            List<DistrictResponse>districtResponses= districtList.stream().map(districtMapper::toDto).toList();
+            return new PageResponse<>(districtResponses,pageNo,size,districtList.getTotalElements(),districtList.getTotalPages(),districtList.isLast());
         }
     }
 }

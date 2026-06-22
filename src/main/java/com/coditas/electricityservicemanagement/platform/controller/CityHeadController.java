@@ -1,6 +1,7 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
 import ch.qos.logback.classic.PatternLayout;
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.platform.dto.response.*;
 import com.coditas.electricityservicemanagement.platform.entity.CustomerMeterConnectionRequest;
@@ -24,43 +25,56 @@ public class CityHeadController {
     private final CustomerMeterConnectionRequestService customerMeterConnectionRequestService;
 
     @GetMapping
-    public ResponseEntity<ApplicationResponse<List<CustomerMeterConnectionResponse>>>getCustomerMeterConnections(
+    public ResponseEntity<ApplicationResponse<PageResponse<CustomerMeterConnectionResponse>>>getCustomerMeterConnections(
             @RequestParam String connectionStatus ,
             @RequestParam String username,
             @RequestParam Long areaId,
             @RequestParam String tenantId,
-            @RequestParam int pageNo,
-            @AuthenticationPrincipal PlatformUsers cityHead
+            @AuthenticationPrincipal PlatformUsers cityHead,
+
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+
     ){
-        ApplicationResponse<List<CustomerMeterConnectionResponse>>applicationResponse=new ApplicationResponse<>(
-                cityHeadService.getCustomerMeterConnections(connectionStatus,username,areaId,tenantId,pageNo,cityHead));
+        ApplicationResponse<PageResponse<CustomerMeterConnectionResponse>>applicationResponse=new ApplicationResponse<>(
+                cityHeadService.getCustomerMeterConnections(connectionStatus,username,areaId,tenantId,page,cityHead,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
     @GetMapping("/all")
-    public ResponseEntity<ApplicationResponse<List<AllCustomerMeterConnectionResponse>>>getAllCustomerMeterConnections(
+    public ResponseEntity<ApplicationResponse<PageResponse<AllCustomerMeterConnectionResponse>>>getAllCustomerMeterConnections(
             @RequestParam String connectionStatus,
             @RequestParam String cityName,
             @RequestParam String tenantId,
             @RequestParam int pageNo,
-            @AuthenticationPrincipal PlatformUsers cityHead
+            @AuthenticationPrincipal PlatformUsers cityHead,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+
     ){
-     ApplicationResponse<List<AllCustomerMeterConnectionResponse>>applicationResponse=new ApplicationResponse<>(
-             cityHeadService.getAllCustomerMeterConnections(connectionStatus,cityName,tenantId,pageNo,cityHead));
+     ApplicationResponse<PageResponse<AllCustomerMeterConnectionResponse>>applicationResponse=new ApplicationResponse<>(
+             cityHeadService.getAllCustomerMeterConnections(connectionStatus,cityName,tenantId,pageNo,cityHead,size,name,sortDirection));
      return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
 
     }
 
     @GetMapping("/area")
-    public ResponseEntity<ApplicationResponse<List<CustomerMeterConnectionResponseForArea>>>getAllCustomerMeterConnectionsOfArea(
+    public ResponseEntity<ApplicationResponse<PageResponse<CustomerMeterConnectionResponseForArea>>>getAllCustomerMeterConnectionsOfArea(
             @RequestParam String connectionStatus,
             @RequestParam String areaName,
             @RequestParam String tenantId,
             @RequestParam int pageNo,
-            @AuthenticationPrincipal PlatformUsers cityHead
+            @AuthenticationPrincipal PlatformUsers cityHead,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+
     ){
-        ApplicationResponse<List<CustomerMeterConnectionResponseForArea>>applicationResponse=new ApplicationResponse<>(
-                cityHeadService.getCustomerMeterConnectionsOfArea(connectionStatus,areaName,tenantId,pageNo,cityHead));
+        ApplicationResponse<PageResponse<CustomerMeterConnectionResponseForArea>>applicationResponse=new ApplicationResponse<>(
+                cityHeadService.getCustomerMeterConnectionsOfArea(connectionStatus,areaName,tenantId,pageNo,cityHead,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
@@ -73,7 +87,6 @@ public class CityHeadController {
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
     }
 
-    //TODO : assign biller
 
 
 

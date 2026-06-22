@@ -105,6 +105,9 @@ public class SecurityConfig {
 
                         .requestMatchers(BILLER).hasRole(RoleType.BILLER.name())
 
+                        //customer
+                        .requestMatchers(CUSTOMER).hasRole(RoleType.CUSTOMER.name())
+
 
 
 

@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.platform.dto.response.ApplicationResponse;
 import com.coditas.electricityservicemanagement.platform.dto.response.CustomerDetailsForInstallation;
@@ -21,9 +22,18 @@ public class TechnicianController {
     private final TechnicianService technicianService;
 
     @GetMapping("/{technicianId}")
-    public ResponseEntity<ApplicationResponse<List<CustomerDetailsForInstallation>>>getMetersAssigned(@PathVariable Long technicianId, @AuthenticationPrincipal PlatformUsers technician, @RequestParam String tenantId){
+    public ResponseEntity<ApplicationResponse<PageResponse<CustomerDetailsForInstallation>>>getMetersAssigned(
+            @PathVariable Long technicianId,
+            @AuthenticationPrincipal PlatformUsers technician,
+            @RequestParam String tenantId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
 
-        ApplicationResponse<List<CustomerDetailsForInstallation>>applicationResponse=new ApplicationResponse<>(technicianService.getMetersAssigned(technicianId,technician,tenantId));
+            ){
+
+        ApplicationResponse<PageResponse<CustomerDetailsForInstallation>>applicationResponse=new ApplicationResponse<>(technicianService.getMetersAssigned(technicianId,technician,tenantId,page,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 

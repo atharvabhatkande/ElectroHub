@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.platform.dto.request.DistrictHeadAssignRequest;
 import com.coditas.electricityservicemanagement.platform.dto.request.DistrictRequest;
@@ -28,15 +29,27 @@ public class DistrictController {
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
     }
 
-    @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<DistrictResponse>>>getAllDistricts(@PathVariable int pageNo){
-        ApplicationResponse<List<DistrictResponse>>applicationResponse=new ApplicationResponse<>(districtService.getALlDistricts(pageNo));
+    @GetMapping
+    public ResponseEntity<ApplicationResponse<PageResponse<DistrictResponse>>>getAllDistricts(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+    ){
+        ApplicationResponse<PageResponse<DistrictResponse>>applicationResponse=new ApplicationResponse<>(districtService.getALlDistricts(page,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
-    @GetMapping("/state/{stateId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<DistrictResponse>>>getAllDistrictsOfState(@PathVariable Long stateId ,@PathVariable int pageNo,@AuthenticationPrincipal PlatformUsers platformUser){
-        ApplicationResponse<List<DistrictResponse>>applicationResponse=new ApplicationResponse<>(districtService.getALlDistrictsOfState(stateId,pageNo,platformUser));
+    @GetMapping("/state/{stateId}")
+    public ResponseEntity<ApplicationResponse<PageResponse<DistrictResponse>>>getAllDistrictsOfState(
+            @PathVariable Long stateId ,
+            @AuthenticationPrincipal PlatformUsers platformUser,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+            ){
+        ApplicationResponse<PageResponse<DistrictResponse>>applicationResponse=new ApplicationResponse<>(districtService.getALlDistrictsOfState(stateId,page,platformUser,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 

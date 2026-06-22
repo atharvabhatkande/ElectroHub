@@ -1,6 +1,7 @@
 package com.coditas.electricityservicemanagement.platform.service;
 
 import com.coditas.electricityservicemanagement.common.dto.request.InvitationRequest;
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.coditas.electricityservicemanagement.common.exception.AuthenticationException;
@@ -24,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -77,10 +79,15 @@ public class CityService {
 
 
     //get allStates->allDistricts->allCity
-    public List<StateDistrictCityResponse> getALlCityOfAllStates(int pageNo) {
-        Pageable pageable= PageRequest.of(pageNo,5);
+    public PageResponse<StateDistrictCityResponse> getALlCityOfAllStates(int pageNo,int size,String name,String sortDirection) {
+
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
+        Pageable pageable= PageRequest.of(pageNo,5,sort);
         Page<City>cities=cityRepository.findAll(pageable);
-        return cityMapper.stateDistrictCityResponseList(cities.getContent());
+        List<StateDistrictCityResponse>stateDistrictCityResponses= cityMapper.stateDistrictCityResponseList(cities.getContent());
+        return new PageResponse<>(stateDistrictCityResponses,pageNo,size,cities.getTotalElements(),cities.getTotalPages(),cities.isLast());
     }
 
 

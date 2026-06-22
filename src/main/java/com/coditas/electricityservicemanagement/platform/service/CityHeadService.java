@@ -2,6 +2,7 @@ package com.coditas.electricityservicemanagement.platform.service;
 
 import com.coditas.electricityservicemanagement.common.config.TenantContext;
 import com.coditas.electricityservicemanagement.common.config.TenantSchemaResolver;
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AuthorizationException;
 import com.coditas.electricityservicemanagement.common.exception.NotFoundException;
@@ -35,7 +36,7 @@ public class CityHeadService {
     private final TenantSchemaResolver tenantSchemaResolver;
     private final AreaRepository areaRepository;
     private final CityRepository cityRepository;
-    public List<CustomerMeterConnectionResponse> getCustomerMeterConnections(String connectionStatus, String username, Long areaId, String tenantId, int pageNo,PlatformUsers cityHead) {
+    public PageResponse<CustomerMeterConnectionResponse> getCustomerMeterConnections(String connectionStatus, String username, Long areaId, String tenantId, int pageNo, PlatformUsers cityHead,int size,String name,String sortDirection) {
         verifyTenant(tenantId);
         Area area=areaRepository.findById(areaId).orElseThrow(()->new NotFoundException(AREA+NOT_FOUND));
         if(!Objects.equals(area.getCity().getCityHead().getUsername(),cityHead.getUsername())){
@@ -45,10 +46,10 @@ public class CityHeadService {
                 .orElseThrow(()->new NotFoundException(USER_NOT_FOUND));
 
         changeTenantContext(tenantId);
-        return cityHeadHelper.getCustomerMeterConnections(connectionStatus,username,areaId,pageNo);
+        return cityHeadHelper.getCustomerMeterConnections(connectionStatus,username,areaId,pageNo,size,name,sortDirection);
     }
 
-    public List<AllCustomerMeterConnectionResponse> getAllCustomerMeterConnections(String connectionStatus, String cityName, String tenantId, int pageNo,PlatformUsers cityHead) {
+    public PageResponse<AllCustomerMeterConnectionResponse> getAllCustomerMeterConnections(String connectionStatus, String cityName, String tenantId, int pageNo,PlatformUsers cityHead,int size,String name,String sortDirection) {
         verifyTenant(tenantId);
 
         City city=cityRepository.findByName(cityName)
@@ -59,7 +60,7 @@ public class CityHeadService {
         }
         changeTenantContext(tenantId);
 
-        return cityHeadHelper.getAllCustomerMeterConnections(connectionStatus,cityName,pageNo);
+        return cityHeadHelper.getAllCustomerMeterConnections(connectionStatus,cityName,pageNo,size,name,sortDirection);
 
     }
 
@@ -69,14 +70,14 @@ public class CityHeadService {
     }
 
 
-    public List<CustomerMeterConnectionResponseForArea> getCustomerMeterConnectionsOfArea(String connectionStatus, String areaName, String tenantId, int pageNo, PlatformUsers cityHead) {
+    public PageResponse<CustomerMeterConnectionResponseForArea> getCustomerMeterConnectionsOfArea(String connectionStatus, String areaName, String tenantId, int pageNo, PlatformUsers cityHead,int size,String name,String sortDirection) {
         verifyTenant(tenantId);
         Area area=areaRepository.findByName(areaName).orElseThrow(()->new NotFoundException(AREA+NOT_FOUND));
         if(!Objects.equals(area.getCity().getCityHead().getUsername(),cityHead.getUsername())){
             throw new AuthorizationException(UNAUTHORIZED);
         }
         changeTenantContext(tenantId);
-        return cityHeadHelper.getCustomerMeterConnectionsOfArea(connectionStatus,areaName,pageNo);
+        return cityHeadHelper.getCustomerMeterConnectionsOfArea(connectionStatus,areaName,pageNo,size,name,sortDirection);
     }
 
 

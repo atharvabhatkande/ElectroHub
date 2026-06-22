@@ -2,6 +2,8 @@ package com.coditas.electricityservicemanagement.tenant.repository;
 
 import com.coditas.electricityservicemanagement.tenant.entity.CustomerAddress;
 import com.coditas.electricityservicemanagement.tenant.entity.CustomerMeter;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -12,7 +14,9 @@ import java.util.Optional;
 public interface CustomerMeterRepository extends JpaRepository<CustomerMeter,Long> {
     Optional<CustomerMeter> findByCustomerMeterConnection_Id(Long customerMeterConnectionId);
 
-    List<CustomerMeter> findByCustomerMeterConnection_CustomerAddress_TenantArea_Name(String areaName);
+    Page<CustomerMeter> findByCustomerMeterConnection_CustomerAddress_TenantArea_Name(String areaName,Pageable pageable);
 
     Optional<CustomerMeter> findByMeterNo(String customerMeterNo);
+
+    Page<CustomerMeter> findByCustomer_Id(Long id, Pageable pageable);
 }

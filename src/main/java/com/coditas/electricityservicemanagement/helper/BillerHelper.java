@@ -38,8 +38,8 @@ public class BillerHelper {
     private final BillingService billingService;
 
 
-    public List<CustomerMeterResponseForBill> getAllCustomerMeterForBilling(String areaName) {
-        return customerMeterService.getAllCustomerMeterForBilling(areaName);
+    public PageResponse<CustomerMeterResponseForBill> getAllCustomerMeterForBilling(String areaName,int page,int size,String name,String sortDirection) {
+        return customerMeterService.getAllCustomerMeterForBilling(areaName,page,size,name,sortDirection);
     }
 
     public SingleResponse generateMeterReadings(MeterReadingRequest meterReadingRequest, PlatformUsers biller) {

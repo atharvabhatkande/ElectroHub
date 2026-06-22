@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.platform.dto.request.AreaRequest;
 import com.coditas.electricityservicemanagement.platform.dto.response.*;
@@ -46,13 +47,22 @@ public class AreaController {
     }
 
     @GetMapping("/state/{stateId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<StateDistrictCityAreaResponse>>getAreaOfState(@PathVariable Long stateId, @AuthenticationPrincipal PlatformUsers platformUser,@PathVariable int pageNo){
+    public ResponseEntity<ApplicationResponse<StateDistrictCityAreaResponse>>getAreaOfState(
+            @PathVariable Long stateId,
+            @AuthenticationPrincipal PlatformUsers platformUser,
+            @PathVariable int pageNo
+    ){
         ApplicationResponse<StateDistrictCityAreaResponse>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfState(stateId,platformUser,pageNo));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
-    @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<StateDistrictCityAreaResponse>>>getAreaOfAllState(@PathVariable int pageNo){
-        ApplicationResponse<List<StateDistrictCityAreaResponse>>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfAllState(pageNo));
+    @GetMapping
+    public ResponseEntity<ApplicationResponse<PageResponse<StateDistrictCityAreaResponse>>>getAreaOfAllState(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+    ){
+        ApplicationResponse<PageResponse<StateDistrictCityAreaResponse>>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfAllState(page,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 

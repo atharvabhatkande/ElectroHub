@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.tenant.service;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.coditas.electricityservicemanagement.common.exception.AuthorizationException;
@@ -15,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -86,26 +88,43 @@ public class MeterConnectionService {
 
     }
 
-    public List<CustomerMeterConnectionResponse> getCustomerMeterConnections(String connectionStatus, String username, Long areaId, int pageNo) {
-        Pageable pageable=PageRequest.of(pageNo,5);
+    public PageResponse<CustomerMeterConnectionResponse> getCustomerMeterConnections(String connectionStatus, String username, Long areaId, int pageNo,int size,String name,String sortDirection) {
+
+
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
+        Pageable pageable=PageRequest.of(pageNo,size,sort);
         Customer customer=customerRepository.findByUsername(username)
                 .orElseThrow(()->new NotFoundException(USER_NOT_FOUND));
         Page<CustomerMeterConnection>customerMeterConnectionList=meterConnectionRepository.findByCustomer_IdAndCustomerAddress_TenantArea_IdAndConnectionStatus(customer.getId(),areaId,MeterConnectionStatus.valueOf(connectionStatus),pageable);
 
-        return customerMeterConnectionList.stream().map(meterMapper::customerMeterConnectionResponse).toList();
+        List<CustomerMeterConnectionResponse> customerMeterConnectionResponses=customerMeterConnectionList.getContent().stream().map(meterMapper::customerMeterConnectionResponse).toList();
+
+        return new PageResponse<>(customerMeterConnectionResponses,pageNo,size,customerMeterConnectionList.getTotalElements(),customerMeterConnectionList.getTotalPages(),customerMeterConnectionList.isLast());
     }
 
-    public List<AllCustomerMeterConnectionResponse> getAllCustomerMeterConnections(String connectionStatus, String cityName, int pageNo) {
-        Pageable pageable=PageRequest.of(pageNo,5);
+    public PageResponse<AllCustomerMeterConnectionResponse> getAllCustomerMeterConnections(String connectionStatus, String cityName, int pageNo,int size,String name,String sortDirection) {
+
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
+        Pageable pageable=PageRequest.of(pageNo,size,sort);
         Page<CustomerMeterConnection>customerMeterConnections=meterConnectionRepository.findByCustomerAddress_TenantCity_NameAndConnectionStatus(cityName,MeterConnectionStatus.valueOf(connectionStatus),pageable);
 
-        return meterMapper.allCustomerMeterConnectionResponseList(customerMeterConnections.getContent());
+         List<AllCustomerMeterConnectionResponse>allCustomerMeterConnectionResponses=  meterMapper.allCustomerMeterConnectionResponseList(customerMeterConnections.getContent());
+        return new PageResponse<>(allCustomerMeterConnectionResponses,pageNo,size,customerMeterConnections.getTotalElements(),customerMeterConnections.getTotalPages(),customerMeterConnections.isLast());
     }
 
-    public List<CustomerMeterConnectionResponseForArea> getCustomerMeterConnectionsOfArea(String connectionStatus, String areaName, int pageNo) {
-        Pageable pageable=PageRequest.of(pageNo,5);
+    public PageResponse<CustomerMeterConnectionResponseForArea> getCustomerMeterConnectionsOfArea(String connectionStatus, String areaName, int pageNo,int size,String name,String sortDirection) {
+
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
+        Pageable pageable=PageRequest.of(pageNo,size,sort);
         Page<CustomerMeterConnection>customerMeterConnections=meterConnectionRepository.findByCustomerAddress_TenantArea_NameAndConnectionStatus(areaName,MeterConnectionStatus.valueOf(connectionStatus),pageable);
-        return customerMeterConnections.stream().map(meterMapper::customerMeterConnectionResponseForArea).toList();
+        List<CustomerMeterConnectionResponseForArea>customerMeterConnectionResponseForAreas= customerMeterConnections.stream().map(meterMapper::customerMeterConnectionResponseForArea).toList();
+        return new PageResponse<>(customerMeterConnectionResponseForAreas,pageNo,size,customerMeterConnections.getTotalElements(),customerMeterConnections.getTotalPages(),customerMeterConnections.isLast());
     }
 
     public CustomerDetailsForInstallation getCustomerDetailsForInstallation(Long customerMeterConnectionId,Long customerMeterConnectionRequestId) {

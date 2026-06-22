@@ -37,7 +37,7 @@ public class BillerService {
     private final ServiceAreaRepository serviceAreaRepository;
     private final TenantSchemaResolver tenantSchemaResolver;
     private final BillerHelper billerHelper;
-    public List<CustomerMeterResponseForBill> getAllCustomerMeterForBilling(String tenantId, String areaName, PlatformUsers biller) {
+    public PageResponse<CustomerMeterResponseForBill> getAllCustomerMeterForBilling(String tenantId, String areaName, PlatformUsers biller,int page,int size,String name,String sortDirection) {
         verifyTenant(tenantId);
 
         ServiceArea serviceArea=serviceAreaRepository.findByArea_NameAndEmployee_Id(areaName,biller.getId())
@@ -50,7 +50,7 @@ public class BillerService {
         }
 
         changeSchema(tenantId);
-        return billerHelper.getAllCustomerMeterForBilling(areaName);
+        return billerHelper.getAllCustomerMeterForBilling(areaName,page,size,name,sortDirection);
 
     }
 

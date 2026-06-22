@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.platform.dto.request.ServiceAreaRequest;
 import com.coditas.electricityservicemanagement.platform.dto.response.*;
@@ -51,15 +52,28 @@ public class ServiceAreaController {
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
-    @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<StateDistrictCityServiceAreaResponse>>> getServiceAreaOfAllState(@PathVariable int pageNo){
-        ApplicationResponse<List<StateDistrictCityServiceAreaResponse>>applicationResponse=new ApplicationResponse<>(serviceAreaService.getServiceAreaOfAllState(pageNo));
+    @GetMapping
+    public ResponseEntity<ApplicationResponse<PageResponse<StateDistrictCityServiceAreaResponse>>> getServiceAreaOfAllState(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+    ){
+        ApplicationResponse<PageResponse<StateDistrictCityServiceAreaResponse>>applicationResponse=new ApplicationResponse<>(serviceAreaService.getServiceAreaOfAllState(page,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
     @GetMapping("/employee/{serviceType}/area/{areaId}")
-    public ResponseEntity<ApplicationResponse<List<EmployeeServiceAreaResponse>>>getEmployeeOfServiceArea(@PathVariable String serviceType,@PathVariable Long areaId){
-        ApplicationResponse<List<EmployeeServiceAreaResponse>>applicationResponse=new ApplicationResponse<>(serviceAreaService.getEmployeeOfServiceArea(serviceType,areaId));
+    public ResponseEntity<ApplicationResponse<PageResponse<EmployeeServiceAreaResponse>>>getEmployeeOfServiceArea(
+            @PathVariable String serviceType,
+            @PathVariable Long areaId,
+
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+            ){
+        ApplicationResponse<PageResponse<EmployeeServiceAreaResponse>>applicationResponse=new ApplicationResponse<>(serviceAreaService.getEmployeeOfServiceArea(serviceType,areaId,page,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 

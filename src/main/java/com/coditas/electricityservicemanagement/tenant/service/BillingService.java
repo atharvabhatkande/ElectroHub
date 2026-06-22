@@ -1,9 +1,12 @@
 package com.coditas.electricityservicemanagement.tenant.service;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.coditas.electricityservicemanagement.common.exception.NotFoundException;
+import com.coditas.electricityservicemanagement.platform.dto.response.CustomerMeterBillResponse;
 import com.coditas.electricityservicemanagement.platform.enums.BillingStatus;
+import com.coditas.electricityservicemanagement.platform.mappers.BillingMapper;
 import com.coditas.electricityservicemanagement.tenant.dto.request.CustomerMeterBillRequest;
 import com.coditas.electricityservicemanagement.tenant.entity.Bill;
 import com.coditas.electricityservicemanagement.tenant.entity.MeterReading;
@@ -11,9 +14,14 @@ import com.coditas.electricityservicemanagement.tenant.repository.BillingReposit
 import com.coditas.electricityservicemanagement.tenant.repository.MeterReadingRepository;
 import com.coditas.electricityservicemanagement.tenant.repository.TenantAreaRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -26,6 +34,8 @@ public class BillingService {
     private final BillingRepository billingRepository;
     private final MeterReadingRepository meterReadingRepository;
     private final TenantAreaRepository tenantAreaRepository;
+    private final BillingMapper billingMapper;
+
 
 
     public SingleResponse generateMeterBill(CustomerMeterBillRequest customerMeterBillRequest, Long billerId) {
@@ -40,7 +50,12 @@ public class BillingService {
         double totalAmount = calculateTotalAmountOfBill(meterReading);
         double tax = calculateTax(meterReading);
 
-        String billNo = UUID.randomUUID().toString().replace("-", "");
+        String billNo = UUID.randomUUID()
+                .toString()
+                .replace("-", "")
+                .toUpperCase()
+                .substring(0,10);
+
         Bill newBill = Bill.builder()
                 .customerMeter(meterReading.getCustomerMeter())
                 .meterReading(meterReading)
@@ -78,5 +93,18 @@ public class BillingService {
     private double calculateAmount(MeterReading meterReading) {
         long unitsConsumed = (meterReading.getCurrentReading() - meterReading.getPreviousReading());
         return unitsConsumed * meterReading.getCustomerMeter().getCustomerMeterConnection().getMeterType().getRatePerUnit();
+    }
+
+    public PageResponse<CustomerMeterBillResponse> getProviderCustomerMeterBills(String username, int page, int size, String name, String sortDirection) {
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
+
+        Pageable pageable= PageRequest.of(page,size,sort);
+
+        Page<Bill>bills=billingRepository.findByCustomerMeter_Customer_Username(username,pageable);
+
+        List<CustomerMeterBillResponse>customerMeterBillResponses=bills.stream().map(billingMapper::customerMeterBillResponse).toList();
+        return new PageResponse<>(customerMeterBillResponses,page,size,bills.getTotalElements(),bills.getTotalPages(),bills.isLast());
     }
 }

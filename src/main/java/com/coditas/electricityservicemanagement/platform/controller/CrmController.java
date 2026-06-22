@@ -1,6 +1,7 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
 import com.coditas.electricityservicemanagement.common.config.TenantContext;
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.platform.dto.request.CustomerOnBoardRequest;
 import com.coditas.electricityservicemanagement.platform.dto.response.ApplicationResponse;
@@ -34,8 +35,15 @@ public class CrmController {
     }
 
     @GetMapping("/tenant/meter-details")
-    public ResponseEntity<ApplicationResponse<List<CrmMeterDetailsResponse>>>getMeterDetails(@RequestParam String tenantId){
-        ApplicationResponse<List<CrmMeterDetailsResponse>>applicationResponse=new ApplicationResponse<>(crmService.getMeterDetails(tenantId));
+    public ResponseEntity<ApplicationResponse<PageResponse<CrmMeterDetailsResponse>>>getMeterDetails(
+            @RequestParam String tenantId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+
+            ){
+        ApplicationResponse<PageResponse<CrmMeterDetailsResponse>>applicationResponse=new ApplicationResponse<>(crmService.getMeterDetails(tenantId,page,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
 
     }

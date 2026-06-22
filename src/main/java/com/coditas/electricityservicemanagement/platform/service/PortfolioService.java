@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.service;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.coditas.electricityservicemanagement.common.exception.AuthenticationException;
@@ -18,8 +19,10 @@ import com.coditas.electricityservicemanagement.platform.repository.PortfolioRep
 import com.coditas.electricityservicemanagement.platform.repository.TenantRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -67,19 +70,29 @@ public class PortfolioService {
                 .build();
     }
 
-    public List<PortfolioResponse> getAllPortfolios(int pageNo,PlatformUsers platformUser) {
-        Pageable pageable= PageRequest.of(pageNo,5);
+    public PageResponse<PortfolioResponse> getAllPortfolios(int pageNo, PlatformUsers platformUser,int size,String name,String sortDirection) {
+
+
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
+        Pageable pageable= PageRequest.of(pageNo,size,sort);
         RoleType higherRole=RoleType.getHighestPriorityRole(platformUser.getRoles());
         if(higherRole==RoleType.SALES){
-            return portfolioRepository.findBySalesUserId(platformUser,pageable)
-                    .stream()
+            Page<Portfolio> portfolios= portfolioRepository.findBySalesUserId(platformUser,pageable);
+            List<PortfolioResponse>portfolioResponses=portfolios.getContent().stream()
                     .map(portfolioMapper::portfolioResponse)
                     .toList();
+
+            return new PageResponse<>(portfolioResponses,pageNo,size,portfolios.getTotalElements(),portfolios.getTotalPages(),portfolios.isLast());
+
         }else{
-            return portfolioRepository.findAll(pageable)
-                    .stream()
+            Page<Portfolio> portfolios=portfolioRepository.findAll(pageable);
+            List<PortfolioResponse>portfolioResponses=portfolios.getContent().stream()
                     .map(portfolioMapper::portfolioResponse)
                     .toList();
+            return new PageResponse<>(portfolioResponses,pageNo,size,portfolios.getTotalElements(),portfolios.getTotalPages(),portfolios.isLast());
+
         }
     }
 

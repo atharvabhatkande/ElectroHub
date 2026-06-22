@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.tenant.mappers;
 
+import com.coditas.electricityservicemanagement.platform.dto.response.CustomerMeterResponse;
 import com.coditas.electricityservicemanagement.platform.dto.response.CustomerMeterResponseForBill;
 import com.coditas.electricityservicemanagement.platform.dto.response.MeterResponseForBill;
 import com.coditas.electricityservicemanagement.tenant.dto.response.CustomerAddressResponse;
@@ -31,6 +32,17 @@ public class CustomerMeterMapper {
                         .build())
                 .build();
 
+    }
+
+    public CustomerMeterResponse customerMeterResponse(CustomerMeter customerMeter){
+
+        return CustomerMeterResponse.builder()
+                .customerMeterConnectionId(customerMeter.getCustomerMeterConnection().getId())
+                .meterTypeId(customerMeter.getCustomerMeterConnection().getMeterType().getId())
+                .meterType(customerMeter.getCustomerMeterConnection().getMeterType().getName())
+                .meterDescription(customerMeter.getCustomerMeterConnection().getMeterType().getDescription())
+                .customerArea(customerMeter.getCustomerMeterConnection().getCustomerAddress().getTenantArea().getName())
+                .build();
     }
 
 

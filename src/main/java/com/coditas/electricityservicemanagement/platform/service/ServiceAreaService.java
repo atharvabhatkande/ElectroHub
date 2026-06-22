@@ -1,6 +1,7 @@
 package com.coditas.electricityservicemanagement.platform.service;
 
 import com.coditas.electricityservicemanagement.common.dto.request.InvitationRequest;
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AuthenticationException;
 import com.coditas.electricityservicemanagement.common.exception.NotFoundException;
@@ -19,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -142,23 +144,34 @@ public class ServiceAreaService {
         return serviceAreaMapper.stateDistrictCityServiceAreaResponse(serviceAreas.getContent());
     }
 
-    public List<StateDistrictCityServiceAreaResponse> getServiceAreaOfAllState(int pageNo) {
-        Pageable pageable= PageRequest.of(pageNo,5);
+    public PageResponse<StateDistrictCityServiceAreaResponse> getServiceAreaOfAllState(int pageNo,int size,String name,String sortDirection) {
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
+
+        Pageable pageable= PageRequest.of(pageNo,size);
 
         Page<ServiceArea>serviceAreas=serviceAreaRepository.findAll(pageable);
-        return serviceAreaMapper.stateDistrictCityServiceAreaResponseList(serviceAreas.getContent());
+        List<StateDistrictCityServiceAreaResponse>stateDistrictCityServiceAreaResponses= serviceAreaMapper.stateDistrictCityServiceAreaResponseList(serviceAreas.getContent());
+        return new PageResponse<>(stateDistrictCityServiceAreaResponses,pageNo,size,serviceAreas.getTotalElements(),serviceAreas.getTotalPages(),serviceAreas.isLast());
     }
 
-    public List<EmployeeServiceAreaResponse> getEmployeeOfServiceArea(String serviceType,Long areaId) {
+    public PageResponse<EmployeeServiceAreaResponse> getEmployeeOfServiceArea(String serviceType,Long areaId,int page,int size,String name,String sortDirection) {
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
 
+        Pageable pageable= PageRequest.of(page,size,sort);
         Area area=areaRepository.findById(areaId)
                 .orElseThrow(()->new NotFoundException(AREA+NOT_FOUND));
 
 
-        List<ServiceArea>serviceAreas=serviceAreaRepository.findByArea_IdAndServiceType(areaId,ServiceType.valueOf(serviceType));
+        Page<ServiceArea>serviceAreas=serviceAreaRepository.findByArea_IdAndServiceType(areaId,ServiceType.valueOf(serviceType),pageable);
 
-        return serviceAreas.stream()
+        List<EmployeeServiceAreaResponse>employeeServiceAreaResponses= serviceAreas.stream()
                 .map(serviceAreaMapper::employeeServiceAreaResponse)
                 .toList();
+
+        return new PageResponse<>(employeeServiceAreaResponses,page,size,serviceAreas.getTotalElements(),serviceAreas.getTotalPages(),serviceAreas.isLast());
     }
 }

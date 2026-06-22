@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.platform.controller;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.platform.dto.request.StateHeadAssignRequest;
 import com.coditas.electricityservicemanagement.platform.dto.request.StateRequest;
@@ -28,9 +29,15 @@ public class StateController {
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
     }
 
-    @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<StateResponse>>>getAllStates(@PathVariable int pageNo){
-        ApplicationResponse<List<StateResponse>>applicationResponse=new ApplicationResponse<>(stateService.getALlStates(pageNo));
+    @GetMapping
+    public ResponseEntity<ApplicationResponse<PageResponse<StateResponse>>>getAllStates(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+
+    ){
+        ApplicationResponse<PageResponse<StateResponse>>applicationResponse=new ApplicationResponse<>(stateService.getALlStates(page,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
     }
 

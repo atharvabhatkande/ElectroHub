@@ -2,6 +2,7 @@ package com.coditas.electricityservicemanagement.platform.service;
 
 import com.coditas.electricityservicemanagement.common.config.TenantContext;
 import com.coditas.electricityservicemanagement.common.config.TenantSchemaResolver;
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AuthenticationException;
 import com.coditas.electricityservicemanagement.common.exception.AuthorizationException;
@@ -77,14 +78,14 @@ public class CrmService {
                 .build();
     }
 
-    public List<CrmMeterDetailsResponse> getMeterDetails(String tenantId) {
+    public PageResponse<CrmMeterDetailsResponse> getMeterDetails(String tenantId,int page,int size,String name,String sortDirection) {
         Tenant tenant=tenantRepository.findById(tenantId)
                 .orElseThrow(()->new NotFoundException(TENANT+NOT_FOUND));
         TenantContext.setCurrentTenant(tenantId);
         String tenantSchema=tenantSchemaResolver.getTenantSchema(tenantId);
         TenantContext.setCurrentSchema(tenantSchema);
 
-        return crmHelper.getMeterDetailsForCrm();
+        return crmHelper.getMeterDetailsForCrm(page,size,name,sortDirection);
     }
 
     public SingleResponse createMeterConnection(MeterConnectionRequest meterConnectionRequest) {

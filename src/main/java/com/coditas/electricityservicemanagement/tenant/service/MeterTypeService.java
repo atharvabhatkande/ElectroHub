@@ -1,5 +1,6 @@
 package com.coditas.electricityservicemanagement.tenant.service;
 
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.coditas.electricityservicemanagement.common.exception.NotFoundException;
@@ -12,8 +13,10 @@ import com.coditas.electricityservicemanagement.tenant.entity.MeterType;
 import com.coditas.electricityservicemanagement.tenant.mappers.MeterTypeMapper;
 import com.coditas.electricityservicemanagement.tenant.repository.MeterTypeRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -83,10 +86,15 @@ public class MeterTypeService {
                 .toList();
     }
 
-    public List<CrmMeterDetailsResponse> getMeterDetailsForCrm() {
-        List<MeterType>meterTypeList=meterTypeRepository.findAll();
+    public PageResponse<CrmMeterDetailsResponse> getMeterDetailsForCrm(int page,int size,String name,String sortDirection) {
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
+        Pageable pageable= PageRequest.of(page,size,sort);
 
-        return meterTypeList.stream().map(meterTypeMapper::crmMeterDetailsResponse).toList();
+        Page<MeterType> meterTypeList=meterTypeRepository.findAll(pageable);
 
+        List<CrmMeterDetailsResponse>crmMeterDetailsResponses= meterTypeList.getContent().stream().map(meterTypeMapper::crmMeterDetailsResponse).toList();
+        return new PageResponse<>(crmMeterDetailsResponses,page,size,meterTypeList.getTotalElements(),meterTypeList.getTotalPages(),meterTypeList.isLast());
     }
 }

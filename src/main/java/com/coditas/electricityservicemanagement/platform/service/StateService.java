@@ -1,6 +1,7 @@
 package com.coditas.electricityservicemanagement.platform.service;
 
 import com.coditas.electricityservicemanagement.common.dto.request.InvitationRequest;
+import com.coditas.electricityservicemanagement.common.dto.response.PageResponse;
 import com.coditas.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.coditas.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.coditas.electricityservicemanagement.common.exception.AuthenticationException;
@@ -16,8 +17,10 @@ import com.coditas.electricityservicemanagement.platform.repository.PlatformUser
 import com.coditas.electricityservicemanagement.platform.repository.StateRepository;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -57,12 +60,18 @@ public class StateService {
                 .build();
     }
 
-    public List<StateResponse> getALlStates(int pageNo) {
-        Pageable pageable= PageRequest.of(pageNo,5);
-        return stateRepository.findAll(pageable)
-                .stream()
+    public PageResponse<StateResponse> getALlStates(int pageNo,int size,String name,String sortDirection) {
+
+
+        Sort sort =  sortDirection.equalsIgnoreCase("asc")
+                ?Sort.by(name).ascending()
+                : Sort.by(name).descending();
+        Pageable pageable= PageRequest.of(pageNo,size,sort);
+        Page<State> states= stateRepository.findAll(pageable);
+        List<StateResponse>stateResponses=states.getContent().stream()
                 .map(stateMapper::toDto)
                 .toList();
+        return new PageResponse<>(stateResponses,pageNo,size,states.getTotalElements(),states.getTotalPages(),states.isLast());
     }
 
     public StateResponse getState(Long stateId,PlatformUsers platformUser) {

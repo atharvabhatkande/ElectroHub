@@ -59,6 +59,10 @@ public final class EndPoints {
     public static final String TECHNICIAN="/platform/technician/**";
     public static final String BILLER="/platform/biller/**";
 
+    //cusotmer
+
+    public static final String CUSTOMER="/platform/biller/**";
+
 
 
 

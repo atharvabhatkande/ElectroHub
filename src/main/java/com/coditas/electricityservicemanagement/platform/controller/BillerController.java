@@ -10,6 +10,7 @@ import com.coditas.electricityservicemanagement.tenant.dto.request.CustomerMeter
 import com.coditas.electricityservicemanagement.tenant.dto.request.MeterReadingRequest;
 import com.coditas.electricityservicemanagement.tenant.dto.response.MeterReadingResponseForBiller;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.query.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,8 +25,16 @@ public class BillerController {
     private final BillerService billerService;
 
     @GetMapping
-    public ResponseEntity<ApplicationResponse<List<CustomerMeterResponseForBill>>>getAllCustomerMeterForBilling(@RequestParam String tenantId, @RequestParam String areaName, @AuthenticationPrincipal PlatformUsers biller){
-        ApplicationResponse<List<CustomerMeterResponseForBill>>applicationResponse=new ApplicationResponse<>(billerService.getAllCustomerMeterForBilling(tenantId,areaName,biller));
+    public ResponseEntity<ApplicationResponse<PageResponse<CustomerMeterResponseForBill>>>getAllCustomerMeterForBilling(
+            @RequestParam String tenantId,
+            @RequestParam String areaName,
+            @AuthenticationPrincipal PlatformUsers biller,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+    ){
+        ApplicationResponse<PageResponse<CustomerMeterResponseForBill>>applicationResponse=new ApplicationResponse<>(billerService.getAllCustomerMeterForBilling(tenantId,areaName,biller,page,size,name,sortDirection));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
