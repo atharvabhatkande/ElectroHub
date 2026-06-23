@@ -5,8 +5,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: atharva.bhatkande@coditas.com
-    password: "jgck tgxy vxej xwsl"
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
@@ -17,9 +17,9 @@ spring:
             trust: smtp.gmail.com
             checkserveridentity: false
   datasource:
-    url: jdbc:postgresql://localhost:5432/electricity
-    username: postgres
-    password: coditas
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -63,7 +63,7 @@ server:
 jwt:
   accessExpiration: 600000000
   refreshExpiration: 360000000
-  secret: this-is-my-secret-key-to-ppo-in-coditas@#$%^&*765432
+  secret: ${JWT_SECRET}
 
 
 
