@@ -1,0 +1,26 @@
+package com.atharva.electricityservicemanagement.platform.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.List;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@Builder
+public class ApplicationResponse <T>{
+    private T data;
+    private List<ErrorResponse> errorResponseList;
+
+
+    public ApplicationResponse(List<ErrorResponse> errorResponseList) {
+        this.errorResponseList = errorResponseList;
+    }
+
+    public ApplicationResponse(T data) {
+        this.data = data;
+    }
+}

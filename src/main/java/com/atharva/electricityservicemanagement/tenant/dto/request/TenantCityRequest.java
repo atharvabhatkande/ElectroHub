@@ -1,0 +1,21 @@
+package com.atharva.electricityservicemanagement.tenant.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import lombok.*;
+
+import static com.atharva.electricityservicemanagement.common.constants.ValidationConstants.NOT_BLANK;
+import static com.atharva.electricityservicemanagement.common.constants.ValidationConstants.NOT_NULL;
+
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Builder
+public class TenantCityRequest {
+    @NotBlank(message = NOT_BLANK)
+    @NotNull(message = NOT_NULL)
+    private String cityName;
+    @NotNull(message = NOT_NULL)
+    private Long districtId;
+}
