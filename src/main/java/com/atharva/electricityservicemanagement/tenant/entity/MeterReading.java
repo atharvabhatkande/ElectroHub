@@ -3,6 +3,7 @@ package com.atharva.electricityservicemanagement.tenant.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -32,4 +33,13 @@ public class MeterReading {
 
     @Column(name = "reading_date")
     private LocalDateTime readingDate;
+
+    //first day of the month. A meter has one reading per month
+    @Column(name = "billing_month")
+    private LocalDate billingMonth;
+
+    //where the biller was. Both are empty if the location is unknown
+    private Double latitude;
+
+    private Double longitude;
 }
