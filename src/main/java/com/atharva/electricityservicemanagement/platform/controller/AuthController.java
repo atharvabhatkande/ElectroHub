@@ -6,12 +6,15 @@ import com.atharva.electricityservicemanagement.platform.dto.request.RegisterReq
 import com.atharva.electricityservicemanagement.platform.dto.response.*;
 import com.atharva.electricityservicemanagement.platform.entity.PlatformUsers;
 import com.atharva.electricityservicemanagement.platform.service.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import io.swagger.v3.oas.annotations.Operation;
 
 @RestController
 @RequiredArgsConstructor
@@ -25,9 +28,10 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
     }
 
+    @Operation(summary = "Log in as a platform user",description = "429 after too many wrong passwords")
     @PostMapping("/login")
-    public ResponseEntity<ApplicationResponse<LoginResponseTokens>>loginPlatformUser(@Valid @RequestBody LoginRequest request){
-        ApplicationResponse<LoginResponseTokens>applicationResponse=new ApplicationResponse<>(authService.loginPlatformUser(request));
+    public ResponseEntity<ApplicationResponse<LoginResponseTokens>>loginPlatformUser(@Valid @RequestBody LoginRequest request,HttpServletRequest httpRequest){
+        ApplicationResponse<LoginResponseTokens>applicationResponse=new ApplicationResponse<>(authService.loginPlatformUser(request,httpRequest.getRemoteAddr()));
         return new ResponseEntity<>(applicationResponse, HttpStatus.OK);
     }
 
@@ -38,15 +42,10 @@ public class AuthController {
         return new ResponseEntity<>(applicationResponse, HttpStatus.OK);
     }
 
+    @Operation(summary = "Get a new access token",description = "Send only the refresh token, without an Authorization header")
     @PostMapping("/refresh")
-    public ResponseEntity<ApplicationResponse<AccessTokenResponse>>generateAccessToken(@Valid @RequestBody RefreshTokenRequest request,@AuthenticationPrincipal PlatformUsers platformUser){
-        ApplicationResponse<AccessTokenResponse>applicationResponse=new ApplicationResponse<>(authService.generateAccessToken(request,platformUser));
+    public ResponseEntity<ApplicationResponse<AccessTokenResponse>>generateAccessToken(@Valid @RequestBody RefreshTokenRequest request){
+        ApplicationResponse<AccessTokenResponse>applicationResponse=new ApplicationResponse<>(authService.generateAccessToken(request));
         return new ResponseEntity<>(applicationResponse, HttpStatus.OK);
-    }
-
-    //for ngrok testing
-    @GetMapping("/register")
-    public String test(){
-        return  "Register Page";
     }
 }

@@ -16,6 +16,7 @@ public class RefreshToken {
     private Long id;
 
     private String username;
-    @Column(columnDefinition = "TEXT")
-    private String token;
+    //see TokenHasher. Null after logout
+    @Column(name = "token_hash")
+    private String tokenHash;
 }

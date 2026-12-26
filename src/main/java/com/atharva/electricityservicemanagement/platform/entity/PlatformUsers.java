@@ -26,12 +26,18 @@ public class PlatformUsers implements UserDetails {
     @Column(name = "username")
     private String username;
 
+    //empty for users who registered before names were stored
+    @Column(name = "full_name")
+    private String fullName;
     @Column(name = "password")
     private String password;
 
     @Column(name = "is_enabled")
     private boolean isEnabled;
 
+    //id of the user who invited this one, empty for the first administrator
+    @Column(name = "invited_by")
+    private Long invitedBy;
     @ElementCollection(fetch = FetchType.EAGER)
     @Enumerated(EnumType.STRING)
     private Set<RoleType> roles;

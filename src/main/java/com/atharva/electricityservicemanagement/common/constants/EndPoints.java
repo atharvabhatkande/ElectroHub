@@ -12,13 +12,15 @@ public final class EndPoints {
     public static final String SWAGGER3="/swagger-ui.html";
 
 
+    public static final String PLATFORM_ME="/platform/me";
+    public static final String STAFF="/platform/staff/**";
+    public static final String PROVIDERS="/platform/providers";
     public static final String TENANT="/platform/tenant/**";
-    public static final String TENANT_MANAGEMENT="/platform/tenant/update-schema/**";
+    public static final String TENANT_BILLING="/platform/tenant-billing/**";
     public static final String INVITATION="/platform/invite/**";
 
 
     public static final String STATE="/platform/state/**";
-    public static final String STATE_STATE_HEAD="/platform/state";
     public static final String STATE_MANAGEMENT="/platform/state/page/**";
 
 
@@ -30,7 +32,7 @@ public final class EndPoints {
     public static final String CITY="/platform/city/**";
     public static final String CITY_MANAGEMENT="/platform/city/page/**";
     public static final String CITY_STATE_HEAD="/platform/city/state/**";
-    public static final String CITY_DISTRICT_HEAD="/platform/district/state/**";
+    public static final String CITY_DISTRICT_HEAD="/platform/city/district/**";
 
 
     public static final String PORTFOLIO="/platform/portfolio/**";
@@ -61,7 +63,7 @@ public final class EndPoints {
 
     //cusotmer
 
-    public static final String CUSTOMER="/platform/biller/**";
+    public static final String CUSTOMER="/platform/customer/**";
 
 
 
@@ -73,6 +75,12 @@ public final class EndPoints {
     public static final String AUTH_TENANT="/tenant/auth/**";
 
 
+    public static final String TENANT_ME="/tenant/me";
+    public static final String TENANT_STAFF="/tenant/staff/**";
+    public static final String TENANT_CUSTOMER="/tenant/customer/**";
+    public static final String TENANT_BILL="/tenant/bill/**";
+    public static final String BPO="/tenant/bpo/**";
+    public static final String COMPLAINT="/tenant/complaint/**";
     public static final String INVITATION_TENANT="/tenant/invite/**";
 
     public static final String METER_TYPE="/tenant/meter-type/**";
@@ -80,6 +88,10 @@ public final class EndPoints {
 
 
     public static final String TENANT_STATE="/tenant/state/**";
+    public static final String TENANT_DISTRICT="/tenant/district/**";
+    public static final String TENANT_CITY="/tenant/city/**";
+    public static final String TENANT_AREA="/tenant/area/**";
+    public static final String METER_CONNECTION="/tenant/meter-connection/**";
 
 
 

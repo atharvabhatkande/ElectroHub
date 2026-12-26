@@ -1,23 +1,26 @@
 package com.atharva.electricityservicemanagement.common.util;
 
 
+import com.atharva.electricityservicemanagement.common.exception.AuthenticationException;
 import com.atharva.electricityservicemanagement.platform.dto.response.LoginResponseTokens;
 import com.atharva.electricityservicemanagement.platform.entity.PlatformUsers;
-import com.atharva.electricityservicemanagement.common.exception.AuthenticationException;
 import com.atharva.electricityservicemanagement.tenant.entity.TenantUsers;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
+import javax.crypto.SecretKey;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
-import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 
+import static com.atharva.electricityservicemanagement.platform.constants.AuthConstants.SESSION_EXPIRED;
 import static com.atharva.electricityservicemanagement.platform.constants.AuthConstants.USER_NOT_FOUND;
 
 @Component
@@ -65,7 +68,9 @@ public class JwtUtil {
     public String generateTokenInternal(String username, List<String> roles,long expirationTime,String type,String tenantId){
         return Jwts.builder()
                 .setSubject(username)
-                .setIssuer("TaskManagementApp")
+                //makes every token unique, also when a user logs in twice in the same second
+                .setId(UUID.randomUUID().toString())
+                .setIssuer("ElectricityServiceManagement")
                 .setIssuedAt(new Date())
                 .claim("roles",roles)
                 .claim("type",type)
@@ -97,11 +102,15 @@ public class JwtUtil {
         return extractClaims(token).getSubject();
     }
 
-    public boolean validateToken(UserDetails userDetails,String username,String token){
-        return username.equals(userDetails.getUsername()) && !isExpired(token);
-    }
-
-    public boolean isExpired(String token){
-        return extractClaims(token).getExpiration().before(new Date());
+    //returns the username only if this is a valid refresh token that belongs to the given tenant
+    public String getUsernameFromRefreshToken(String token,String tenantId){
+        try{
+            if(!Objects.equals(extractTypeFromToken(token),"refresh") || !Objects.equals(extractTenantIdFromToken(token),tenantId)){
+                throw new AuthenticationException(SESSION_EXPIRED);
+            }
+            return extractUsername(token);
+        }catch (JwtException e){
+            throw new AuthenticationException(SESSION_EXPIRED);
+        }
     }
 }

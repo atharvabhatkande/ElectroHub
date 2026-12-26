@@ -27,6 +27,9 @@ public class TenantUsers implements UserDetails {
     @Column(name = "username")
     private String username;
 
+    //empty for users who registered before names were stored
+    @Column(name = "full_name")
+    private String fullName;
     @Column(name = "password")
     private String password;
 

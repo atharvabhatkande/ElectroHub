@@ -17,6 +17,11 @@ public enum RoleType {
         value=priority;
     }
 
+    //these three work in a call centre and handle only their assigned areas. The two roles above see the whole provider
+    public static boolean isCallCentreRole(RoleType role){
+        return role.getValue()>=HIGHER_MANAGER.getValue();
+    }
+
     public static RoleType getHighestPriorityRoleTenant(Set<RoleType> roles){
         return roles
                 .stream()
