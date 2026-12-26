@@ -1,5 +1,6 @@
 package com.atharva.electricityservicemanagement.platform.controller;
 
+import com.atharva.electricityservicemanagement.common.dto.response.PageResponse;
 import com.atharva.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.atharva.electricityservicemanagement.platform.dto.request.TenantOnBoardRequest;
 import com.atharva.electricityservicemanagement.platform.dto.request.TenantUpdateRequest;
@@ -15,7 +16,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/platform/tenant")
@@ -31,27 +31,27 @@ public class TenantController {
     }
 
     @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<TenantResponse>>> getAllTenants(@AuthenticationPrincipal PlatformUsers platformUser,@PathVariable int pageNo){
-        ApplicationResponse<List<TenantResponse>>applicationResponse=new ApplicationResponse<>(tenantService.getAllTenants(platformUser,pageNo));
-        return  ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
+    public ResponseEntity<ApplicationResponse<PageResponse<TenantResponse>>> getAllTenants(
+            @AuthenticationPrincipal PlatformUsers platformUser,
+            @PathVariable int pageNo,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+    ){
+        ApplicationResponse<PageResponse<TenantResponse>>applicationResponse=new ApplicationResponse<>(tenantService.getAllTenants(platformUser,pageNo,size,name,sortDirection));
+        return  ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
     @GetMapping("/{tenantId}")
     public ResponseEntity<ApplicationResponse<TenantResponse>> getTenant(@AuthenticationPrincipal PlatformUsers platformUser,@PathVariable String tenantId){
         ApplicationResponse<TenantResponse>applicationResponse=new ApplicationResponse<>(tenantService.getTenant(tenantId,platformUser));
-        return  ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
+        return  ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
     @PatchMapping("/{tenantId}")
-    public ResponseEntity<ApplicationResponse<UpdateResponse>> updateTenantData( @PathVariable String tenantId,@Valid @RequestBody TenantUpdateRequest tenantUpdateRequest){
-        ApplicationResponse<UpdateResponse>applicationResponse=new ApplicationResponse<>(tenantService.updateTenantData(tenantId,tenantUpdateRequest));
-        return  ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
-    }
-
-
-    @PostMapping("/update-schema")
-    public ResponseEntity<ApplicationResponse<SingleResponse>> updateSchema(){
-        ApplicationResponse<SingleResponse>applicationResponse=new ApplicationResponse<>(tenantService.updateSchema());
+    public ResponseEntity<ApplicationResponse<UpdateResponse>> updateTenantData( @PathVariable String tenantId,@Valid @RequestBody TenantUpdateRequest tenantUpdateRequest,@AuthenticationPrincipal PlatformUsers platformUser){
+        ApplicationResponse<UpdateResponse>applicationResponse=new ApplicationResponse<>(tenantService.updateTenantData(tenantId,tenantUpdateRequest,platformUser));
         return  ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
+
 
 }

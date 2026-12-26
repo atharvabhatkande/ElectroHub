@@ -1,20 +1,25 @@
 package com.atharva.electricityservicemanagement.common.config;
 
 import com.atharva.electricityservicemanagement.common.exception.SqlException;
+import javax.sql.DataSource;
 import lombok.RequiredArgsConstructor;
 import org.hibernate.cfg.MultiTenancySettings;
 import org.hibernate.engine.jdbc.connections.spi.MultiTenantConnectionProvider;
 import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.stereotype.Component;
 
-import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Map;
+
+import static com.atharva.electricityservicemanagement.platform.constants.TenantConstants.TENANT_SCHEMA_INVALID;
 
 @Component
 @RequiredArgsConstructor
 public class CustomMultiTenantConnectionProvider implements MultiTenantConnectionProvider<String>, HibernatePropertiesCustomizer {
+    private static final String PUBLIC_SCHEMA="public";
+
     private final DataSource dataSource;
     @Override
     public Connection getAnyConnection() throws SQLException {
@@ -30,24 +35,35 @@ public class CustomMultiTenantConnectionProvider implements MultiTenantConnectio
     public Connection getConnection(String tenantIdentifier) throws SQLException {
         Connection connection=getAnyConnection();
         try{
-            if(tenantIdentifier!=null  && !tenantIdentifier.equals("public")){
-                connection.createStatement().execute("SET search_path TO "+tenantIdentifier+", public");
-            }
-        } catch (SQLException e) {
-            throw new SqlException(e.getMessage());
+            setSearchPath(connection,tenantIdentifier);
+            return connection;
+        }catch (SQLException | RuntimeException e){
+            connection.close();
+            throw e;
         }
-        return connection;
     }
 
     @Override
-    public void releaseConnection(String s, Connection connection) throws SQLException {
+    public void releaseConnection(String tenantIdentifier, Connection connection) throws SQLException {
         try{
-            connection.createStatement().execute("SET search_path TO public");
-        }catch (SQLException e){
-            throw new SqlException(e.getMessage());
+            setSearchPath(connection,PUBLIC_SCHEMA);
+        }finally {
+            connection.close();
         }
-        connection.close();
+    }
 
+    //always sets the path, so a pooled connection can never keep the schema of an earlier request
+    private void setSearchPath(Connection connection,String schemaName) throws SQLException {
+        String searchPath=PUBLIC_SCHEMA;
+        if(schemaName!=null && !schemaName.equals(PUBLIC_SCHEMA)){
+            if(!TenantSchemaResolver.isValidSchemaName(schemaName)){
+                throw new SqlException(TENANT_SCHEMA_INVALID);
+            }
+            searchPath=schemaName+", "+PUBLIC_SCHEMA;
+        }
+        try(Statement statement=connection.createStatement()){
+            statement.execute("SET search_path TO "+searchPath);
+        }
     }
 
     @Override
