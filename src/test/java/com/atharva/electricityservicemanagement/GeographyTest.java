@@ -60,14 +60,14 @@ class GeographyTest extends IntegrationTest {
 
     @Test
     void anInvitedHeadIsLinkedToTheLocationWhenTheyRegister() throws Exception {
-        String stateEmail=unique("statehead")+"@test.com";
+        String stateEmail=unique("statehead")+"@electrohub.com";
         String stateName=unique("State");
         postAs(management,"/platform/state",stateBody(stateName,stateEmail)).andExpect(status().isCreated());
         registerInvited(stateEmail);
         PlatformUsers newStateHead=findUser(stateEmail);
         assertEquals(1,count("SELECT count(*) FROM state WHERE state_name=? AND state_head_id=?",stateName,newStateHead.getId()));
 
-        String districtEmail=unique("districthead")+"@test.com";
+        String districtEmail=unique("districthead")+"@electrohub.com";
         String districtName=unique("District");
         Long stateId=insert("SELECT id FROM state WHERE state_name=?",stateName);
         postAs(loginPlatform(newStateHead),"/platform/district",districtBody(stateId,districtName,districtEmail)).andExpect(status().isCreated());
@@ -75,7 +75,7 @@ class GeographyTest extends IntegrationTest {
         PlatformUsers newDistrictHead=findUser(districtEmail);
         assertEquals(1,count("SELECT count(*) FROM district WHERE district_name=? AND district_head_id=?",districtName,newDistrictHead.getId()));
 
-        String cityEmail=unique("cityhead")+"@test.com";
+        String cityEmail=unique("cityhead")+"@electrohub.com";
         String cityName=unique("City");
         Long districtId=insert("SELECT id FROM district WHERE district_name=?",districtName);
         postAs(loginPlatform(newDistrictHead),"/platform/city",cityBody(districtId,cityName,cityEmail)).andExpect(status().isCreated());
@@ -85,7 +85,7 @@ class GeographyTest extends IntegrationTest {
 
     @Test
     void aHeadWhoWasAssignedInTheMeantimeIsNotReplacedByTheInvitation() throws Exception {
-        String email=unique("late")+"@test.com";
+        String email=unique("late")+"@electrohub.com";
         String stateName=unique("State");
         postAs(management,"/platform/state",stateBody(stateName,email)).andExpect(status().isCreated());
         Long stateId=insert("SELECT id FROM state WHERE state_name=?",stateName);
@@ -101,7 +101,7 @@ class GeographyTest extends IntegrationTest {
         String stateName=unique("State");
         doThrow(new MailSendException("mail server is down")).when(emailService).sendEmail(any(),any(),any());
 
-        postAs(management,"/platform/state",stateBody(stateName,unique("new")+"@test.com")).andExpect(status().isServiceUnavailable());
+        postAs(management,"/platform/state",stateBody(stateName,unique("new")+"@electrohub.com")).andExpect(status().isServiceUnavailable());
 
         assertEquals(0,count("SELECT count(*) FROM state WHERE state_name=?",stateName));
     }
@@ -176,7 +176,7 @@ class GeographyTest extends IntegrationTest {
         PlatformUsers newHead=createPlatformUser(RoleType.DISTRICT_HEAD);
         patchAs(loginPlatform(createPlatformUser(RoleType.STATE_HEAD)),districtUrl,districtBody.formatted(newHead.getUsername())).andExpect(status().isForbidden());
         patchAs(stateHeadToken,districtUrl,districtBody.formatted(cityHead.getUsername())).andExpect(status().isForbidden());
-        patchAs(stateHeadToken,districtUrl,districtBody.formatted("nobody@test.com")).andExpect(status().isNotFound());
+        patchAs(stateHeadToken,districtUrl,districtBody.formatted("nobody@electrohub.com")).andExpect(status().isNotFound());
         patchAs(stateHeadToken,districtUrl,districtBody.formatted(newHead.getUsername())).andExpect(status().isOk());
         //the old district head lost the access
         getAs(districtHeadToken,"/platform/district/"+districtId).andExpect(status().isForbidden());

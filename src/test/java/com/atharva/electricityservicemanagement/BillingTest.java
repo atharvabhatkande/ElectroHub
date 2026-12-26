@@ -67,7 +67,7 @@ class BillingTest extends WorkflowTest {
         Long billId=billReading(223);
 
         getAs(customerToken,"/platform/customer/bills/"+billId+query).andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.customerName").value("Asha Rao")).andExpect(jsonPath("$.data.meterNumber").value(meterNo))
+                .andExpect(jsonPath("$.data.customerName").value("Atharva Bhatkande")).andExpect(jsonPath("$.data.meterNumber").value(meterNo))
                 .andExpect(jsonPath("$.data.previousReading").value(100)).andExpect(jsonPath("$.data.currentReading").value(223))
                 .andExpect(jsonPath("$.data.unitsConsumed").value(123)).andExpect(jsonPath("$.data.ratePerUnit").value(8.55))
                 .andExpect(jsonPath("$.data.amount").value(1051.65)).andExpect(jsonPath("$.data.taxPercent").value(18))
@@ -154,7 +154,7 @@ class BillingTest extends WorkflowTest {
         Long billId=billReading(223);
         ArgumentCaptor<String> text=ArgumentCaptor.forClass(String.class);
         verify(emailService).sendEmail(eq(customer.getUsername()),contains("bill"),text.capture());
-        for(String part:List.of("Asha Rao",meterNo,"100","223","123","Rs. 1290.95",YearMonth.now().format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)))){
+        for(String part:List.of("Atharva Bhatkande",meterNo,"100","223","123","Rs. 1290.95",YearMonth.now().format(DateTimeFormatter.ofPattern("MMMM yyyy",Locale.ENGLISH)))){
             assertTrue(text.getValue().contains(part),part);
         }
         String url="/platform/biller/bills/"+billId+"/email"+query;
@@ -275,7 +275,7 @@ class BillingTest extends WorkflowTest {
         old.migrate();
         for(String sql:new String[]{
                 "tenant_state(state_name) VALUES ('Goa')","tenant_district(district_name,state_id) VALUES ('North',1)","tenant_city(city_name,district_id) VALUES ('Panaji',1)",
-                "tenant_area(area_name,city_id) VALUES ('Center',1)","customer(username) VALUES ('a@test.com')","customer_address(customer_id,state_id,district_id,city_id,area_id) VALUES (1,1,1,1,1)",
+                "tenant_area(area_name,city_id) VALUES ('Center',1)","customer(username) VALUES ('a@electrohub.com')","customer_address(customer_id,state_id,district_id,city_id,area_id) VALUES (1,1,1,1,1)",
                 "meter_type(meter_name,rate_per_unit,fixed_charge) VALUES ('Home',0,0)","customer_meter_connection(customer_id,customer_address,meter_type_id,connection_status) VALUES (1,1,1,'INSTALLED')",
                 "customer_meter(customer_id,customer_meter_connection_id,meter_no,meter_status) VALUES (1,1,'M-1','ACTIVE')",
                 "meter_reading(customer_meter_id,previous_reading,current_reading,reading_date) VALUES (1,0,100,'2026-10-05'),(1,100,40,'2026-11-05'),(1,40,NULL,'2026-11-06')",
@@ -298,7 +298,7 @@ class BillingTest extends WorkflowTest {
     //---------- steps
 
     private String addMeter(PlatformUsers owner) throws Exception {
-        Long customerId=onboardCustomer(crmToken,owner,"Asha Rao",tenant,tenantLocation);
+        Long customerId=onboardCustomer(crmToken,owner,"Atharva Bhatkande",tenant,tenantLocation);
         return meterNo(tenant,installMeter(tenant,owner,createConnection(crmToken,tenant,owner,customerId,meterTypeId),100));
     }
 

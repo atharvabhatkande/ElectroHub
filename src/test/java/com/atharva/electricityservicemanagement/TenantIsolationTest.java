@@ -75,7 +75,7 @@ class TenantIsolationTest extends IntegrationTest {
     @Test
     void unknownTenantIsRejected() throws Exception {
         for(String tenantId:List.of("unknown","public",tenantA.getSchemaName())){
-            send(post("/tenant/auth/login").header("X-TENANT-NAME",tenantId),null,loginBody("a@test.com",PASSWORD))
+            send(post("/tenant/auth/login").header("X-TENANT-NAME",tenantId),null,loginBody("a@electrohub.com",PASSWORD))
                     .andExpect(status().isUnauthorized());
         }
     }

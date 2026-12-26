@@ -320,21 +320,21 @@ returned by accident.
 
 ### A tenant request, step by step
 
-Asha is the operational head of MSEB. Tenant ID `a1`, schema `tenant_mseb`.
+Atharva is the operational head of MSEB. Tenant ID `a1`, schema `tenant_mseb`.
 
-**She logs in**
+**Login**
 
 ```http
 POST /electrohub/v1/tenant/auth/login
 X-TENANT-NAME: a1
 
-{"username": "asha@mseb.example", "password": "..."}
+{"username": "atharvabhatkande@electrohub.com", "password": "..."}
 ```
 
 `JwtFilter` finds tenant `a1` and selects `tenant_mseb`. `TenantAuthService` checks the password against
 `tenant_mseb.tenant_users`. The returned token contains `tenant_id = a1`.
 
-**She reads a state**
+**Reading a state**
 
 ```http
 GET /electrohub/v1/tenant/state/1
@@ -346,8 +346,8 @@ Authorization: Bearer <token>
 | 1 | `JwtFilter` | Checks the signature, expiry and type of the token. Reads `tenant_id = a1` |
 | 2 | `TenantSchemaResolver` | `a1` exists and is active, so it returns `tenant_mseb` |
 | 3 | `TenantContext` | Remembers `tenant_mseb` for this thread |
-| 4 | `CustomUserDetailsService` | Loads Asha from `tenant_mseb`. She must be enabled |
-| 5 | `SecurityConfig` | `/tenant/state/**` needs `OPERATIONAL_HEAD`. Asha has it |
+| 4 | `CustomUserDetailsService` | Loads Atharva from `tenant_mseb`. The account must be enabled |
+| 5 | `SecurityConfig` | `/tenant/state/**` needs `OPERATIONAL_HEAD`. Atharva has it |
 | 6 | Controller, service, repository | Ask for the state with ID 1 |
 | 7 | `CustomMultiTenantConnectionProvider` | Runs `SET search_path TO tenant_mseb, public` |
 | 8 | PostgreSQL | Returns row 1 of `tenant_mseb.tenant_state` |
@@ -355,12 +355,12 @@ Authorization: Bearer <token>
 
 **What if...**
 
-| She tries | Result |
+| Attempt | Result |
 |---|---|
-| Adding `X-TENANT-NAME: b2` to her request | Ignored. The token wins and she still sees MSEB |
+| Adding `X-TENANT-NAME: b2` to the request | Ignored. The token wins, and the answer still comes from MSEB |
 | Changing `tenant_id` inside the token | The signature no longer matches: 401 |
-| Opening `/platform/tenant/page/0` | She has no platform role: 403 |
-| Using her token after MSEB is deactivated | 401 |
+| Opening `/platform/tenant/page/0` | No platform role: 403 |
+| Using the token after MSEB is deactivated | 401 |
 
 ## 7. Master administration
 
@@ -456,24 +456,24 @@ invitation --> state | district | city   (new head)   or   tenant_id (POC)
 
 ## 8. Tenant onboarding
 
-Ravi works in Sales and adds the provider "Tata Power":
+Deep works in Sales and adds the provider "Tata Power":
 
 ```http
 POST /electrohub/v1/platform/tenant/onboard
 Authorization: Bearer <token>
 
-{"providerName": "Tata Power", "tenantPocEmail": "poc@tata.example"}
+{"providerName": "Tata Power", "tenantPocEmail": "poc@electrohub.com"}
 ```
 
 | Step | File | What happens |
 |---|---|---|
-| 1 | `common/filter/JwtFilter.java` | Reads the token, selects `public`, loads Ravi |
+| 1 | `common/filter/JwtFilter.java` | Reads the token, selects `public`, loads Deep |
 | 2 | `common/security/SecurityConfig.java` | `/platform/tenant/**` needs `SALES` |
 | 3 | `platform/controller/TenantController.java` | `onBoardTenant` validates `TenantOnBoardRequest`: letters, digits and spaces only, and a valid email |
 | 4 | `platform/service/TenantService.java` | Makes the schema name `tenant_tata_power`. Refuses with 409 if the provider or schema exists |
 | 5 | `TenantService.createSchema` | Runs `CREATE SCHEMA tenant_tata_power` |
 | 6 | `TenantService.migrateSchema` | Flyway runs every file in `db/migration/tenant/`, which creates the 20 tables |
-| 7 | `platform/repository/TenantRepository.java` | `save` writes the row in `public.tenant`, with the schema name and Ravi as `onboarded_by` |
+| 7 | `platform/repository/TenantRepository.java` | `save` writes the row in `public.tenant`, with the schema name and Deep as `onboarded_by` |
 | 8 | `platform/service/InvitationService.java` | Saves a POC invitation with the tenant ID and emails the code |
 | 9 | `TenantController` | Returns 201 |
 
@@ -579,9 +579,9 @@ A call centre is called BPO in the code. The requirements ask for one per state,
 
 ```text
 bpo (Pune centre, state Maharashtra)
-  +-- bpo_area: Meera -> Kothrud
-  +-- bpo_area: Meera -> Baner
-  +-- bpo_area: Arjun -> Hadapsar
+  +-- bpo_area: Siddhi -> Kothrud
+  +-- bpo_area: Siddhi -> Baner
+  +-- bpo_area: Prajwal -> Hadapsar
 ```
 
 `BpoService` lets the operational head create the call centre and choose the areas of each person. `ComplaintService` uses these rows:

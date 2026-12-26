@@ -94,7 +94,7 @@ public abstract class IntegrationTest {
 
     protected PlatformUsers createPlatformUser(RoleType role){
         return platformUserRepository.save(PlatformUsers.builder()
-                .username(unique(role.name().toLowerCase())+"@test.com")
+                .username(unique(role.name().toLowerCase())+"@electrohub.com")
                 .password(passwordEncoder.encode(PASSWORD))
                 .isEnabled(true)
                 .roles(AuthService.getALlRoles(role))
@@ -103,7 +103,7 @@ public abstract class IntegrationTest {
 
     protected Tenant onboardTenant(PlatformUsers onboardedBy){
         String providerName=unique("Provider");
-        tenantService.onBoardTenant(new TenantOnBoardRequest(providerName,unique("poc")+"@test.com"),onboardedBy);
+        tenantService.onBoardTenant(new TenantOnBoardRequest(providerName,unique("poc")+"@electrohub.com"),onboardedBy);
         return tenantRepository.findByProviderName(providerName).orElseThrow();
     }
 
@@ -113,7 +113,7 @@ public abstract class IntegrationTest {
 
     //inserts a staff member directly into the schema of the tenant
     protected String createTenantUser(Tenant tenant,com.atharva.electricityservicemanagement.tenant.enums.RoleType role){
-        String username=unique(role.name().toLowerCase())+"@test.com";
+        String username=unique(role.name().toLowerCase())+"@electrohub.com";
         Long id=insert("INSERT INTO "+tenant.getSchemaName()+".tenant_users(username,password,is_enabled) VALUES (?,?,true) RETURNING id",
                 username,passwordEncoder.encode(PASSWORD));
         TenantAuthService.getAllRoles(role).forEach(tenantRole->

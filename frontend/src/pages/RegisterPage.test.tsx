@@ -4,9 +4,9 @@ import { expect, it } from "vitest"
 import { fakeBackend, openApp, TENANT_A } from "@/test/fakeBackend"
 
 async function fill(repeatedPassword = "test-password") {
-  await userEvent.type(screen.getByLabelText("Email"), "asha@example.com")
+  await userEvent.type(screen.getByLabelText("Email"), "atharvabhatkande@electrohub.com")
   await userEvent.type(screen.getByLabelText("Invitation code"), "code-1")
-  await userEvent.type(screen.getByLabelText("Full name"), "Asha Rao")
+  await userEvent.type(screen.getByLabelText("Full name"), "Atharva Bhatkande")
   await userEvent.type(screen.getByLabelText("Password"), "test-password")
   await userEvent.type(screen.getByLabelText("Repeat password"), repeatedPassword)
 }
@@ -31,8 +31,8 @@ it("registers on the platform and continues with the login", async () => {
   await submit()
   expect(await screen.findByText(/Your account is ready/)).toBeVisible()
   expect(window.location.pathname).toBe("/login")
-  expect(screen.getByLabelText("Email")).toHaveValue("asha@example.com")
-  expect(requests[0].body).toEqual({ username: "asha@example.com", code: "code-1", fullName: "Asha Rao", password: "test-password" })
+  expect(screen.getByLabelText("Email")).toHaveValue("atharvabhatkande@electrohub.com")
+  expect(requests[0].body).toEqual({ username: "atharvabhatkande@electrohub.com", code: "code-1", fullName: "Atharva Bhatkande", password: "test-password" })
 })
 
 it.each([

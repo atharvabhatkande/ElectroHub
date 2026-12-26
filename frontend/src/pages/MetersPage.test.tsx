@@ -11,11 +11,11 @@ const dialogClosed = () => waitFor(() => expect(screen.queryByRole("dialog")).no
 
 const address = { addressId: 1, state: "Goa", district: "North Goa", city: "Panaji", area: "Altinho", pincode: "403001", addressLine: "12 Hill Road", landMark: null }
 const createMeter = (customerMeterNo: string, customerName: string, changes = {}) => ({
-  customerName, customerEmail: "c@example.com", address,
+  customerName, customerEmail: "c@electrohub.com", address,
   meter: { customerMeterNo, meterType: "Household", meterStatus: "ACTIVE", initialReading: 100, installationDate: "2026-11-20T10:00:00", ratePerUnit: 8.55, fixedCharge: 50, photosRequired: 1, photosInterval: 0, ...changes },
 })
 const createReading = (meterReadingId: number, billingMonth: string, previousReading: number, currentReading: number, billed: boolean) => ({
-  meterReadingId, meterNo: METER, customerName: "Asha", customerEmail: "c@example.com", previousReading, currentReading, billingMonth,
+  meterReadingId, meterNo: METER, customerName: "Atharva", customerEmail: "c@electrohub.com", previousReading, currentReading, billingMonth,
   readingDate: `${billingMonth}-02T10:00:00`, capturedBy: 1, latitude: null, longitude: null, billed,
 })
 const readingsUrl = `GET /platform/biller/meter/${METER}/readings`
@@ -25,7 +25,7 @@ function billerBackend(changes: Parameters<typeof fakeBackend>[0] = {}) {
   return fakeBackend({
     ...loggedIn("BILLER", { locations: [{ type: "AREA", id: 1, name: "Altinho" }, { type: "AREA", id: 2, name: "Miramar" }] }),
     "GET /platform/providers": { data: pageOf({ tenantId: TENANT_A, providerName: "Alpha Power" }) },
-    "GET /platform/biller": { data: pageOf(createMeter(METER, "Asha"), createMeter("AAAA000000", "Ravi")) },
+    "GET /platform/biller": { data: pageOf(createMeter(METER, "Atharva"), createMeter("AAAA000000", "Deep")) },
     [readingsUrl]: { data: pageOf() },
     [`GET ${photosUrl}`]: { data: [] },
     ...changes,
@@ -43,9 +43,9 @@ describe("meter list", () => {
   it("lists the meters of an own area and searches in them", async () => {
     const requests = billerBackend()
     openApp("/meters")
-    expect(await screen.findByText("Ravi")).toBeVisible()
+    expect(await screen.findByText("Deep")).toBeVisible()
     await userEvent.type(screen.getByLabelText("Search meter, customer or address"), "e9b1")
-    await waitFor(() => expect(screen.queryByText("Ravi")).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByText("Deep")).not.toBeInTheDocument())
     expect(screen.getByText(METER)).toBeVisible()
     await userEvent.selectOptions(screen.getByLabelText("Service area"), "Miramar")
     await waitFor(() => expect(requests.filter(({ url }) => url === "/platform/biller").map(({ params }) => [params.tenantId, params.areaName])).toEqual([[TENANT_A, "Altinho"], [TENANT_A, "Miramar"]]))
@@ -54,12 +54,12 @@ describe("meter list", () => {
   it("never shows meters of one provider for another one", async () => {
     billerBackend({
       "GET /platform/providers": { data: pageOf({ tenantId: TENANT_A, providerName: "Alpha" }, { tenantId: TENANT_B, providerName: "Beta" }) },
-      "GET /platform/biller": ({ params }) => (params.tenantId === TENANT_A ? { data: pageOf(createMeter(METER, "Asha")) } : new Promise(() => {})), // B never answers
+      "GET /platform/biller": ({ params }) => (params.tenantId === TENANT_A ? { data: pageOf(createMeter(METER, "Atharva")) } : new Promise(() => {})), // B never answers
     })
     openApp(`/meters?provider=${TENANT_A}`)
-    expect(await screen.findByText("Asha")).toBeVisible()
+    expect(await screen.findByText("Atharva")).toBeVisible()
     await userEvent.selectOptions(screen.getByLabelText("Provider"), "Beta")
-    await waitFor(() => expect(screen.queryByText("Asha")).not.toBeInTheDocument())
+    await waitFor(() => expect(screen.queryByText("Atharva")).not.toBeInTheDocument())
   })
 
   it("explains what to do without a service area", async () => {
@@ -234,7 +234,7 @@ describe("photos and bill", () => {
 
   it("waits between two photos", async () => {
     billerBackend({
-      ...openReading, "GET /platform/biller": { data: pageOf(createMeter(METER, "Asha", { photosRequired: 2, photosInterval: 30 })) }, [uploadUrl]: { status: 201, data: { id: 31, message: "ok" } },
+      ...openReading, "GET /platform/biller": { data: pageOf(createMeter(METER, "Atharva", { photosRequired: 2, photosInterval: 30 })) }, [uploadUrl]: { status: 201, data: { id: 31, message: "ok" } },
     })
     openMeter()
     const input = await screen.findByLabelText(/Take or choose a photo/)
@@ -247,11 +247,11 @@ describe("photos and bill", () => {
 
   it("creates one bill and shows the amounts of the backend", async () => {
     const requests = billerBackend({
-      ...openReading, "GET /platform/biller": { data: pageOf(createMeter(METER, "Asha", { photosRequired: 0 })) },
+      ...openReading, "GET /platform/biller": { data: pageOf(createMeter(METER, "Atharva", { photosRequired: 0 })) },
       [`POST /platform/biller/meter/generate-bill?tenantId=${TENANT_A}`]: { status: 201, data: { id: 12, message: "Bill generated, but the email to the customer could not be sent" } },
       "GET /platform/biller/bills/12": {
         data: {
-          billId: 12, billNumber: "5315817DB5", customerName: "Asha", customerEmail: "c@example.com", meterNumber: METER, meterType: "Household", billingMonth: THIS_MONTH,
+          billId: 12, billNumber: "5315817DB5", customerName: "Atharva", customerEmail: "c@electrohub.com", meterNumber: METER, meterType: "Household", billingMonth: THIS_MONTH,
           previousReading: 100, currentReading: 223, unitsConsumed: 123, ratePerUnit: 8.55, amount: 1051.65, taxPercent: 18, tax: 189.3, fixedCharge: 50, totalAmount: 1290.95,
           billStatus: "PENDING", generatedAt: "2026-12-26T12:08:52", dueDate: "2027-01-26T12:08:52",
         },
@@ -270,7 +270,7 @@ describe("photos and bill", () => {
 
   it("shows why the backend refuses a bill, and a missing rate before that", async () => {
     billerBackend({
-      ...openReading, "GET /platform/biller": { data: pageOf(createMeter(METER, "Asha", { photosRequired: 0 })) },
+      ...openReading, "GET /platform/biller": { data: pageOf(createMeter(METER, "Atharva", { photosRequired: 0 })) },
       [`POST /platform/biller/meter/generate-bill?tenantId=${TENANT_A}`]: { status: 409, message: "Meter Bill Already Exists" },
     })
     const { unmount } = openMeter()
@@ -278,7 +278,7 @@ describe("photos and bill", () => {
     await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Create bill" }))
     expect(await screen.findByText("Meter Bill Already Exists")).toBeVisible()
     unmount()
-    billerBackend({ ...openReading, "GET /platform/biller": { data: pageOf(createMeter(METER, "Asha", { photosRequired: 0, ratePerUnit: null })) } })
+    billerBackend({ ...openReading, "GET /platform/biller": { data: pageOf(createMeter(METER, "Atharva", { photosRequired: 0, ratePerUnit: null })) } })
     openMeter()
     expect(await screen.findByText(/The provider has not set the rate/)).toBeVisible()
     expect(screen.getByRole("button", { name: "Create bill" })).toBeDisabled()

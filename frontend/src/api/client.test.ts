@@ -17,10 +17,10 @@ describe("token refresh", () => {
       "PATCH /tenant/me": (request) => (isNew(request) ? { data: request.body } : expired),
     })
     const [customers, , patched] = await Promise.all([
-      getData("/tenant/customer"), getData("/tenant/customer"), api.patch("/tenant/me", { fullName: "Asha" }),
+      getData("/tenant/customer"), getData("/tenant/customer"), api.patch("/tenant/me", { fullName: "Atharva" }),
     ])
     expect(customers).toBe("customers")
-    expect(patched.data.data).toEqual({ fullName: "Asha" })
+    expect(patched.data.data).toEqual({ fullName: "Atharva" })
     const refreshes = requests.filter((request) => request.url.endsWith("/refresh"))
     expect(refreshes).toHaveLength(1)
     // The old token must not be sent here, otherwise the backend refuses the request

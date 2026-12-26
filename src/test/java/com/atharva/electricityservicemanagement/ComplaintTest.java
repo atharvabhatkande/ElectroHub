@@ -231,7 +231,7 @@ class ComplaintTest extends WorkflowTest {
     }
 
     private Long installMeter(Tenant provider,String headToken,PlatformUsers customer) throws Exception {
-        Long customerId=onboardCustomer(crmToken,customer,"Asha Rao",provider,createTenantLocation(headToken,location));
+        Long customerId=onboardCustomer(crmToken,customer,"Atharva Bhatkande",provider,createTenantLocation(headToken,location));
         return installMeter(provider,customer,createConnection(crmToken,provider,headToken,customer,customerId),0);
     }
 

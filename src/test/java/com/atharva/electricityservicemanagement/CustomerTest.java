@@ -20,7 +20,7 @@ class CustomerTest extends WorkflowTest {
     void createCustomer() throws Exception {
         tenantLocation=createTenantLocation(operationalHeadToken,location);
         customer=createPlatformUser(RoleType.CUSTOMER);
-        customerId=onboardCustomer(crmToken,customer,"Asha Rao",tenant,tenantLocation);
+        customerId=onboardCustomer(crmToken,customer,"Atharva Bhatkande",tenant,tenantLocation);
         query="?tenantId="+tenant.getId();
     }
 
@@ -34,7 +34,7 @@ class CustomerTest extends WorkflowTest {
                 .andExpect(jsonPath("$.data.data[0].stateId").value(tenantLocation.stateId()));
 
         getAs(crmToken,"/platform/crm/customer/"+customerId+query).andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.customerName").value("Asha Rao"))
+                .andExpect(jsonPath("$.data.customerName").value("Atharva Bhatkande"))
                 .andExpect(jsonPath("$.data.mobileNo").value("9876543210"))
                 .andExpect(jsonPath("$.data.active").value(true))
                 .andExpect(jsonPath("$.data.addresses[0].city").value(location.city()))
@@ -72,18 +72,18 @@ class CustomerTest extends WorkflowTest {
 
     @Test
     void customersCanBeSearchedFilteredAndPaged() throws Exception {
-        onboardCustomer(crmToken,createPlatformUser(RoleType.CUSTOMER),"Vikram Shah",tenant,tenantLocation);
+        onboardCustomer(crmToken,createPlatformUser(RoleType.CUSTOMER),"Swapnil Patil",tenant,tenantLocation);
         String url="/platform/crm/customer"+query;
 
         getAs(crmToken,url+"&size=1&name=name&sortDirection=asc").andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalElements").value(2)).andExpect(jsonPath("$.data.data.length()").value(1))
-                .andExpect(jsonPath("$.data.data[0].customerName").value("Asha Rao"));
-        getAs(crmToken,url+"&search=VIKRAM").andExpect(jsonPath("$.data.totalElements").value(1));
+                .andExpect(jsonPath("$.data.data[0].customerName").value("Atharva Bhatkande"));
+        getAs(crmToken,url+"&search=SWAPNIL").andExpect(jsonPath("$.data.totalElements").value(1));
         getAs(crmToken,url+"&areaId="+tenantLocation.areaId()).andExpect(jsonPath("$.data.totalElements").value(2));
         getAs(crmToken,url+"&cityId=999").andExpect(status().isOk()).andExpect(jsonPath("$.data.totalElements").value(0));
         getAs(crmToken,url+"&size=0").andExpect(status().isBadRequest());
         getAs(crmToken,url+"&name=mobileNo").andExpect(status().isBadRequest());
-        getAs(operationalHeadToken,"/tenant/customer?search=asha").andExpect(status().isOk()).andExpect(jsonPath("$.data.totalElements").value(1));
+        getAs(operationalHeadToken,"/tenant/customer?search=atharva").andExpect(status().isOk()).andExpect(jsonPath("$.data.totalElements").value(1));
     }
 
     @Test
@@ -126,10 +126,10 @@ class CustomerTest extends WorkflowTest {
         assertEquals(customerId,otherId);
 
         getAs(otherTenantToken,"/tenant/customer/"+customerId+query).andExpect(status().isOk()).andExpect(jsonPath("$.data.customerName").value("Other Person"));
-        getAs(otherTenantToken,"/tenant/customer?search=asha").andExpect(jsonPath("$.data.totalElements").value(0));
+        getAs(otherTenantToken,"/tenant/customer?search=atharva").andExpect(jsonPath("$.data.totalElements").value(0));
 
         String customerToken=loginPlatform(customer);
-        getAs(customerToken,"/platform/customer/profile"+query).andExpect(status().isOk()).andExpect(jsonPath("$.data.customerName").value("Asha Rao"));
+        getAs(customerToken,"/platform/customer/profile"+query).andExpect(status().isOk()).andExpect(jsonPath("$.data.customerName").value("Atharva Bhatkande"));
         getAs(customerToken,"/platform/customer/profile?tenantId="+otherTenant.getId()).andExpect(status().isForbidden());
         getAs(customerToken,"/platform/crm/customer"+query).andExpect(status().isForbidden());
         getAs(customerToken,"/tenant/customer").andExpect(status().isForbidden());

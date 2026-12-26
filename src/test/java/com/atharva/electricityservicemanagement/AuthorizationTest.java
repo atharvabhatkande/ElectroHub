@@ -44,7 +44,7 @@ class AuthorizationTest extends IntegrationTest {
             "CUSTOMER, CUSTOMER, false"
     })
     void onlyLowerRolesCanBeInvited(RoleType inviter,RoleType invited,boolean allowed) throws Exception {
-        String email=unique("new")+"@test.com";
+        String email=unique("new")+"@electrohub.com";
 
         postAs(loginPlatform(createPlatformUser(inviter)),"/platform/invite",inviteBody(email,invited,null))
                 .andExpect(allowed ? status().is2xxSuccessful() : status().isForbidden());
@@ -59,12 +59,12 @@ class AuthorizationTest extends IntegrationTest {
         Tenant otherTenant=onboardTenant(createPlatformUser(RoleType.SALES));
         String token=loginPlatform(sales);
 
-        postAs(token,"/platform/invite",inviteBody("poc@test.com",RoleType.POC,ownTenant.getId())).andExpect(status().is2xxSuccessful());
-        postAs(token,"/platform/invite",inviteBody("poc@test.com",RoleType.POC,otherTenant.getId())).andExpect(status().isForbidden());
-        postAs(token,"/platform/invite",inviteBody("poc@test.com",RoleType.POC,null)).andExpect(status().isForbidden());
+        postAs(token,"/platform/invite",inviteBody("poc@electrohub.com",RoleType.POC,ownTenant.getId())).andExpect(status().is2xxSuccessful());
+        postAs(token,"/platform/invite",inviteBody("poc@electrohub.com",RoleType.POC,otherTenant.getId())).andExpect(status().isForbidden());
+        postAs(token,"/platform/invite",inviteBody("poc@electrohub.com",RoleType.POC,null)).andExpect(status().isForbidden());
 
         String cityHead=loginPlatform(createPlatformUser(RoleType.CITY_HEAD));
-        postAs(cityHead,"/platform/invite",inviteBody("poc@test.com",RoleType.POC,ownTenant.getId())).andExpect(status().isForbidden());
+        postAs(cityHead,"/platform/invite",inviteBody("poc@electrohub.com",RoleType.POC,ownTenant.getId())).andExpect(status().isForbidden());
     }
 
     @Test
@@ -83,12 +83,12 @@ class AuthorizationTest extends IntegrationTest {
 
     @Test
     void invitationCanBeUsedOnlyOnceAndGivesTheInvitedRole() throws Exception {
-        String email=unique("customer")+"@test.com";
+        String email=unique("customer")+"@electrohub.com";
         postAs(loginPlatform(createPlatformUser(RoleType.CRM_AGENT)),"/platform/invite",inviteBody(email,RoleType.CUSTOMER,null));
         String code=jdbcTemplate.queryForObject("SELECT code FROM invitation WHERE email=?",String.class,email);
 
         postAs(null,"/platform/auth/register",registerBody(email,"wrong-code")).andExpect(status().isUnauthorized());
-        postAs(null,"/platform/auth/register",registerBody("someone.else@test.com",code)).andExpect(status().isUnauthorized());
+        postAs(null,"/platform/auth/register",registerBody("someone.else@electrohub.com",code)).andExpect(status().isUnauthorized());
         postAs(null,"/platform/auth/register",registerBody(email,code)).andExpect(status().is2xxSuccessful());
 
         assertEquals(0,count("SELECT count(*) FROM invitation WHERE email=?",email));
@@ -98,7 +98,7 @@ class AuthorizationTest extends IntegrationTest {
 
     @Test
     void expiredInvitationIsRejected() throws Exception {
-        String email=unique("late")+"@test.com";
+        String email=unique("late")+"@electrohub.com";
         jdbcTemplate.update("INSERT INTO invitation(email,code,role,expire_at) VALUES (?,'code','CUSTOMER',now() - interval '2 days')",email);
 
         postAs(null,"/platform/auth/register",registerBody(email,"code")).andExpect(status().isUnauthorized());
@@ -124,7 +124,7 @@ class AuthorizationTest extends IntegrationTest {
     @Test
     void aPlatformInvitationCannotCreateATenantUser() throws Exception {
         Tenant tenant=onboardTenant(createPlatformUser(RoleType.SALES));
-        String email=unique("tech")+"@test.com";
+        String email=unique("tech")+"@electrohub.com";
         jdbcTemplate.update("INSERT INTO invitation(email,code,role,tenant_id,expire_at) VALUES (?,'code','TECHNICIAN',?,now() + interval '2 days')",email,tenant.getId());
 
         send(post("/tenant/auth/register/poc").header("X-TENANT-NAME",tenant.getId()),null,registerBody(email,"code"))

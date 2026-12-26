@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { expect, it } from "vitest"
 import { fakeBackend, loggedIn, openApp, pageOf, TENANT_A, TENANT_B } from "@/test/fakeBackend"
 
-const provider = (tenantId: string, providerName: string, active = true) => ({ tenantId, providerName, schemaName: "internal_schema", invitedBy: "s@example.com", active })
+const provider = (tenantId: string, providerName: string, active = true) => ({ tenantId, providerName, schemaName: "internal_schema", invitedBy: "s@electrohub.com", active })
 const sales = (email: string, enabled = true) => ({ staffId: 1, fullName: null, email, role: "SALES", enabled })
 const dialog = () => within(screen.getByRole("dialog"))
 
@@ -38,7 +38,7 @@ it("adds a provider once, with a valid name", async () => {
   openApp("/providers")
   await userEvent.click(await screen.findByRole("button", { name: "Add provider" }))
   await userEvent.type(dialog().getByLabelText("Name of the provider"), "4 Power!")
-  await userEvent.type(dialog().getByLabelText("Email of the contact person"), "poc@example.com{Enter}")
+  await userEvent.type(dialog().getByLabelText("Email of the contact person"), "poc@electrohub.com{Enter}")
   expect(await dialog().findByText(/Start with a letter/)).toBeVisible()
   await userEvent.clear(dialog().getByLabelText("Name of the provider"))
   await userEvent.type(dialog().getByLabelText("Name of the provider"), "Alpha Power")
@@ -63,19 +63,19 @@ it("deactivates a provider only after a confirmation", async () => {
   await waitFor(() => expect(requests.find(({ method }) => method === "PATCH")?.body).toEqual({ isActive: false }))
 })
 
-const portfolio = { portfolioId: 7, tenantResponse: provider(TENANT_A, "Alpha Power"), salesPersonEmail: "old@example.com", active: true }
+const portfolio = { portfolioId: 7, tenantResponse: provider(TENANT_A, "Alpha Power"), salesPersonEmail: "old@electrohub.com", active: true }
 
 it("management can deactivate a portfolio of a disabled sales person", async () => {
   const requests = fakeBackend({
     ...loggedIn("MANAGEMENT"),
     "GET /platform/portfolio": { data: pageOf(portfolio) },
     "GET /platform/tenant/page/0": { data: pageOf(provider(TENANT_A, "Alpha Power")) },
-    "GET /platform/staff": { data: pageOf(sales("old@example.com", false), sales("new@example.com")) },
+    "GET /platform/staff": { data: pageOf(sales("old@electrohub.com", false), sales("new@electrohub.com")) },
     "PATCH /platform/portfolio/7": { data: { message: "ok" } },
   })
   openApp("/portfolios")
   await userEvent.click(await screen.findByRole("button", { name: /^Change Alpha Power/ }))
-  expect(await dialog().findByLabelText("Sales person")).toHaveValue("old@example.com")
+  expect(await dialog().findByLabelText("Sales person")).toHaveValue("old@electrohub.com")
   await userEvent.selectOptions(dialog().getByLabelText("Status"), "inactive")
   await userEvent.click(dialog().getByRole("button", { name: "Save" }))
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())

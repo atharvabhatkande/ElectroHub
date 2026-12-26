@@ -37,7 +37,7 @@ class LoginAttemptTest extends IntegrationTest {
     @Test
     void anUnknownUserGetsTheSameAnswers() throws Exception {
         String known=createPlatformUser(RoleType.SALES).getUsername();
-        String unknown=unique("nobody")+"@test.com";
+        String unknown=unique("nobody")+"@electrohub.com";
         for(String username:List.of(known,unknown)){
             List<Integer> results=IntStream.range(0,6).mapToObj(i->{
                 try{
@@ -78,24 +78,24 @@ class LoginAttemptTest extends IntegrationTest {
     @Test
     void theBlockEndsAfterTheConfiguredTime() throws Exception {
         LoginAttemptService service=new LoginAttemptService(2,Duration.ofMillis(300));
-        service.startAttempt("a@test.com","1");
-        service.startAttempt("a@test.com","1");
-        assertThrows(TooManyRequestsException.class,()->service.startAttempt("a@test.com","1"));
+        service.startAttempt("a@electrohub.com","1");
+        service.startAttempt("a@electrohub.com","1");
+        assertThrows(TooManyRequestsException.class,()->service.startAttempt("a@electrohub.com","1"));
         Thread.sleep(400);
-        assertDoesNotThrow(()->service.startAttempt("a@test.com","1"));
+        assertDoesNotThrow(()->service.startAttempt("a@electrohub.com","1"));
     }
 
     //10,000 newer entries push the oldest one out, so the memory use has a limit
     @Test
     void oldEntriesAreRemovedWhenTheMapIsFull() {
         LoginAttemptService service=new LoginAttemptService(1,Duration.ofHours(1));
-        service.startAttempt("first@test.com","1");
-        assertThrows(TooManyRequestsException.class,()->service.startAttempt("first@test.com","1"));
+        service.startAttempt("first@electrohub.com","1");
+        assertThrows(TooManyRequestsException.class,()->service.startAttempt("first@electrohub.com","1"));
         for(int i=0;i<10_000;i++){
-            service.startAttempt("user"+i+"@test.com","1");
+            service.startAttempt("user"+i+"@electrohub.com","1");
         }
-        assertDoesNotThrow(()->service.startAttempt("first@test.com","1"));
-        assertThrows(TooManyRequestsException.class,()->service.startAttempt("user9999@test.com","1"));
+        assertDoesNotThrow(()->service.startAttempt("first@electrohub.com","1"));
+        assertThrows(TooManyRequestsException.class,()->service.startAttempt("user9999@electrohub.com","1"));
     }
 
     private ResultActions login(String username,String password,String address) throws Exception {

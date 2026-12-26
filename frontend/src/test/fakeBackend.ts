@@ -45,7 +45,7 @@ export const TENANT_B = "22222222-2222-2222-2222-222222222222"
 export const TOKENS = { accessToken: "access-1", refreshToken: "refresh-1" }
 
 export function createUser(role: string, changes: Partial<CurrentUserResponse> = {}): CurrentUserResponse {
-  return { id: 1, fullName: "Asha Rao", email: "asha@example.com", role, enabled: true, tenantId: null, providerName: null, locations: [], ...changes } as CurrentUserResponse
+  return { id: 1, fullName: "Atharva Bhatkande", email: "atharvabhatkande@electrohub.com", role, enabled: true, tenantId: null, providerName: null, locations: [], ...changes } as CurrentUserResponse
 }
 
 /** Opens the whole application at an address, like a browser */

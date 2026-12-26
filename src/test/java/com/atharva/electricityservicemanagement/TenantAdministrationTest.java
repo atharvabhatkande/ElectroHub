@@ -80,7 +80,7 @@ class TenantAdministrationTest extends IntegrationTest {
     void invitationsAreListedWithStatusAndWithoutTheCode() throws Exception {
         PlatformUsers cityHead=createPlatformUser(RoleType.CITY_HEAD);
         String token=loginPlatform(cityHead);
-        String email=unique("biller")+"@test.com";
+        String email=unique("biller")+"@electrohub.com";
         String body="{\"email\":\"%s\",\"role\":\"BILLER\"}".formatted(email);
         postAs(token,"/platform/invite",body).andExpect(status().isCreated());
         String code=jdbcTemplate.queryForObject("SELECT code FROM invitation WHERE email=?",String.class,email);
@@ -108,7 +108,7 @@ class TenantAdministrationTest extends IntegrationTest {
         postAs(management,"/platform/portfolio",portfolioBody(firstSales)).andExpect(status().isConflict());
         postAs(management,"/platform/portfolio",portfolioBody(secondSales)).andExpect(status().isCreated());
         postAs(management,"/platform/portfolio",portfolioBody(createPlatformUser(RoleType.CRM_AGENT))).andExpect(status().isForbidden());
-        postAs(management,"/platform/portfolio","{\"tenantId\":\"%s\",\"salesPersonEmail\":\"nobody@test.com\"}".formatted(tenant.getId())).andExpect(status().isNotFound());
+        postAs(management,"/platform/portfolio","{\"tenantId\":\"%s\",\"salesPersonEmail\":\"nobody@electrohub.com\"}".formatted(tenant.getId())).andExpect(status().isNotFound());
 
         Long portfolioId=insert("SELECT id FROM portfolio WHERE sales_user_id=?",secondSales.getId());
         String url="/platform/portfolio/"+portfolioId;

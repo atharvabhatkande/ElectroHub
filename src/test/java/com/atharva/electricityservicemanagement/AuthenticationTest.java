@@ -40,7 +40,7 @@ class AuthenticationTest extends IntegrationTest {
         PlatformUsers user=createPlatformUser(RoleType.SALES);
 
         postAs(null,"/platform/auth/login",loginBody(user.getUsername(),"wrong-password")).andExpect(status().isUnauthorized());
-        postAs(null,"/platform/auth/login",loginBody("nobody@test.com",PASSWORD)).andExpect(status().isUnauthorized());
+        postAs(null,"/platform/auth/login",loginBody("nobody@electrohub.com",PASSWORD)).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -149,7 +149,7 @@ class AuthenticationTest extends IntegrationTest {
         FluentConfiguration flyway=Flyway.configure().dataSource(database).locations("classpath:db/migration/platform");
         JdbcTemplate oldJdbc=new JdbcTemplate(database);
         flyway.target("10").load().migrate();
-        oldJdbc.update("INSERT INTO refresh_token(username,token) VALUES ('a@test.com','readable')");
+        oldJdbc.update("INSERT INTO refresh_token(username,token) VALUES ('a@electrohub.com','readable')");
         flyway.target("latest").load().migrate();
         assertEquals(0,oldJdbc.queryForObject("SELECT count(*) FROM refresh_token",Integer.class));
         assertEquals(0,oldJdbc.queryForObject("SELECT count(*) FROM information_schema.columns WHERE table_name='refresh_token' AND column_name='token'",Integer.class));

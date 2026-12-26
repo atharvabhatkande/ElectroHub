@@ -46,7 +46,7 @@ electricity provider use `/tenant/auth`. The accounts and tokens cannot be excha
 
 ```http
 POST /platform/auth/login
-{"username": "asha@example.com", "password": "..."}
+{"username": "atharvabhatkande@electrohub.com", "password": "..."}
 ```
 
 ```json
@@ -59,7 +59,7 @@ POST /platform/auth/login
 the token.
 
 ```json
-{"data": {"id": 9, "fullName": "Ravi Patil", "email": "ravi@example.com", "role": "BILLER", "enabled": true,
+{"data": {"id": 9, "fullName": "Deep Patil", "email": "deeppatil@electrohub.com", "role": "BILLER", "enabled": true,
           "tenantId": null, "providerName": null, "locations": [{"type": "AREA", "id": 1, "name": "Kothrud"}]},
  "errorResponseList": null}
 ```
@@ -636,7 +636,7 @@ type UpdateResponse = { message: string }
 
 | Step | Who | Request |
 |---|---|---|
-| 1 | CRM agent | `POST /platform/invite` with `{"email": "asha@example.com", "role": "CUSTOMER"}` |
+| 1 | CRM agent | `POST /platform/invite` with `{"email": "atharvabhatkande@electrohub.com", "role": "CUSTOMER"}` |
 | 2 | Customer | `POST /platform/auth/register` with the code from the email |
 | 3 | CRM agent | `GET /platform/providers`, then `GET /platform/crm/tenant/meter-details?tenantId=...` to compare rates |
 | 4 | CRM agent | `GET /platform/crm/tenant/locations?tenantId=...&search=kothrud` |
@@ -652,13 +652,13 @@ type UpdateResponse = { message: string }
 Step 5:
 
 ```json
-{"username": "asha@example.com", "tenantId": "d58a70f8-...", "customerName": "Asha Kulkarni", "mobileNo": "9876543210",
+{"username": "atharvabhatkande@electrohub.com", "tenantId": "d58a70f8-...", "customerName": "Atharva Bhatkande", "mobileNo": "9876543210",
  "stateId": 1, "districtId": 1, "cityId": 1, "areaId": 1, "addressLine": "12 Karve Road", "landMark": null}
 ```
 
-Step 7: `{"tenantId": "d58a70f8-...", "customerEmail": "asha@example.com", "meterTypeId": 1, "addressId": 1}`
+Step 7: `{"tenantId": "d58a70f8-...", "customerEmail": "atharvabhatkande@electrohub.com", "meterTypeId": 1, "addressId": 1}`
 
-Step 10: `{"tenantId": "d58a70f8-...", "customerEmail": "asha@example.com", "customerMeterConnectionId": 1, "technicianId": 7}`.
+Step 10: `{"tenantId": "d58a70f8-...", "customerEmail": "atharvabhatkande@electrohub.com", "customerMeterConnectionId": 1, "technicianId": 7}`.
 A technician who does not work in the area returns 403.
 
 Step 12: `{"initialReading": 100}`, the number that the meter shows on this day.
@@ -684,7 +684,7 @@ Step 12: `{"initialReading": 100}`, the number that the meter shows on this day.
 A bill, for the biller, the customer and the provider:
 
 ```json
-{"billId": 1, "billNumber": "5315817DB5", "customerName": "Asha Kulkarni", "customerEmail": "asha@example.com",
+{"billId": 1, "billNumber": "5315817DB5", "customerName": "Atharva Bhatkande", "customerEmail": "atharvabhatkande@electrohub.com",
  "meterNumber": "E9B105CEF7", "meterType": "Household", "billingMonth": "2026-12", "previousReading": 100,
  "currentReading": 223, "unitsConsumed": 123, "ratePerUnit": 8.55, "amount": 1051.65, "taxPercent": 18.0, "tax": 189.3,
  "fixedCharge": 50.0, "totalAmount": 1290.95, "billStatus": "PENDING",
@@ -705,7 +705,7 @@ The rate is the one of the day the bill is **created**. A later price change doe
 
 ### 11.4 New provider
 
-1. Sales: `POST /platform/tenant/onboard` with `{"providerName": "Tata Power", "tenantPocEmail": "poc@example.com"}`.
+1. Sales: `POST /platform/tenant/onboard` with `{"providerName": "Tata Power", "tenantPocEmail": "poc@electrohub.com"}`.
 2. POC: `POST /tenant/auth/register/poc`, header with the tenant ID, both from the email.
 3. POC: `POST /tenant/invite` with `{"email": "...", "role": "OPERATIONAL_HEAD"}`.
 4. Operational head: state, district, city, area, then a meter type:

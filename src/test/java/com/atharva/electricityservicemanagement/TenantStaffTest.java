@@ -29,7 +29,7 @@ class TenantStaffTest extends IntegrationTest {
 
     @Test
     void anInvitedPersonRegistersWithANameAndIsListed() throws Exception {
-        String email=unique("asha")+"@test.com";
+        String email=unique("asha")+"@electrohub.com";
         String invite="{\"email\":\"%s\",\"role\":\"MANAGER\"}".formatted(email);
         postAs(headToken,"/tenant/invite",invite).andExpect(status().isCreated());
         String code=jdbcTemplate.queryForObject("SELECT code FROM "+tenant.getSchemaName()+".tenant_invitation WHERE email=?",String.class,email);
@@ -137,12 +137,12 @@ class TenantStaffTest extends IntegrationTest {
         PlatformUsers technician=createPlatformUser(RoleType.TECHNICIAN);
         String token=loginPlatform(technician);
         getAs(token,"/platform/me").andExpect(status().isOk()).andExpect(jsonPath("$.data.fullName").isEmpty());
-        patchAs(token,"/platform/me","{\"fullName\":\"Ravi Kumar\"}").andExpect(status().isOk()).andExpect(jsonPath("$.data.fullName").value("Ravi Kumar"));
+        patchAs(token,"/platform/me","{\"fullName\":\"Deep Patil\"}").andExpect(status().isOk()).andExpect(jsonPath("$.data.fullName").value("Deep Patil"));
         patchAs(token,"/platform/me","{\"fullName\":\"\"}").andExpect(status().isBadRequest());
-        getAs(loginPlatform(createPlatformUser(RoleType.MANAGEMENT)),"/platform/staff/"+technician.getId()).andExpect(jsonPath("$.data.fullName").value("Ravi Kumar"));
+        getAs(loginPlatform(createPlatformUser(RoleType.MANAGEMENT)),"/platform/staff/"+technician.getId()).andExpect(jsonPath("$.data.fullName").value("Deep Patil"));
 
-        patchAs(headToken,"/tenant/me","{\"fullName\":\"Meera Nair\"}").andExpect(status().isOk());
-        getAs(headToken,"/tenant/me").andExpect(jsonPath("$.data.fullName").value("Meera Nair")).andExpect(jsonPath("$.data.role").value("OPERATIONAL_HEAD"));
+        patchAs(headToken,"/tenant/me","{\"fullName\":\"Siddhi Jaiswal\"}").andExpect(status().isOk());
+        getAs(headToken,"/tenant/me").andExpect(jsonPath("$.data.fullName").value("Siddhi Jaiswal")).andExpect(jsonPath("$.data.role").value("OPERATIONAL_HEAD"));
     }
 
     private ResultActions register(String body) throws Exception {

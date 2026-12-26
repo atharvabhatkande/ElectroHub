@@ -10,7 +10,7 @@ const dialog = () => within(screen.getByRole("dialog"))
 const dialogClosed = () => waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
 const providers = { "GET /platform/providers": { data: pageOf({ tenantId: TENANT_A, providerName: "Alpha Power" }) } }
 const complaint = {
-  complaintId: 5, customerId: 3, customerName: "Asha", meterNo: "E9B105CEF7", area: "Altinho", description: "No power since morning", status: "PENDING", handlerRole: "PERSONNEL",
+  complaintId: 5, customerId: 3, customerName: "Atharva", meterNo: "E9B105CEF7", area: "Altinho", description: "No power since morning", status: "PENDING", handlerRole: "PERSONNEL",
   technicianId: null, technicianName: null, createdAt: "2026-12-20T10:00:00", resolvedAt: null, resolutionNote: null,
 } as unknown as ComplaintResponse
 const address = { addressId: 1, state: "Goa", district: "North Goa", city: "Panaji", area: "Altinho", pincode: "403001", addressLine: "12 Hill Road", landMark: null }
@@ -49,7 +49,7 @@ describe("customer", () => {
   it("shows the answer of the provider, and the message for a complaint of somebody else", async () => {
     fakeBackend({
       ...loggedIn("CUSTOMER"), ...providers, "GET /platform/customer/complaints/6": { status: 403, message: "Access Denied" },
-      "GET /platform/customer/complaints/5": { data: { ...complaint, status: "RESOLVED", technicianName: "Tom", resolvedAt: "2026-12-21T10:00:00", resolutionNote: "Fuse changed" } },
+      "GET /platform/customer/complaints/5": { data: { ...complaint, status: "RESOLVED", technicianName: "Prajwal", resolvedAt: "2026-12-21T10:00:00", resolutionNote: "Fuse changed" } },
     })
     const { unmount } = openApp(`/customer/complaints?provider=${TENANT_A}&complaint=5`)
     expect(await screen.findByText("Fuse changed")).toBeVisible()
@@ -76,11 +76,11 @@ describe("provider staff", () => {
       "GET /tenant/complaint/5": () => ({
         data: {
           complaint: current, customerMobileNo: "9876543210", address,
-          assignments: current.technicianId ? [{ technicianId: 7, technicianName: "Tom", technicianEmail: "tom@example.com", assignedBy: "pe@example.com", assignedAt: "2026-12-20T11:00:00", completedAt: null, note: "Fuse ordered" }] : [],
+          assignments: current.technicianId ? [{ technicianId: 7, technicianName: "Prajwal", technicianEmail: "prajwalgawade@electrohub.com", assignedBy: "pe@electrohub.com", assignedAt: "2026-12-20T11:00:00", completedAt: null, note: "Fuse ordered" }] : [],
         },
       }),
-      "GET /tenant/complaint/5/technicians": { data: [{ technicianId: 7, fullName: "Tom", email: "tom@example.com" }, { technicianId: 8, fullName: "Tara", email: "tara@example.com" }] },
-      "POST /tenant/complaint/5/assign": change({ status: "ASSIGNED", technicianId: 7, technicianName: "Tom" }),
+      "GET /tenant/complaint/5/technicians": { data: [{ technicianId: 7, fullName: "Prajwal", email: "prajwalgawade@electrohub.com" }, { technicianId: 8, fullName: "Siddhi", email: "siddhijaiswal@electrohub.com" }] },
+      "POST /tenant/complaint/5/assign": change({ status: "ASSIGNED", technicianId: 7, technicianName: "Prajwal" }),
       "PATCH /tenant/complaint/5/escalate": change({ status: "ESCALATED", handlerRole: "MANAGER" }),
       "PATCH /tenant/complaint/5/resolve": change({ status: "RESOLVED", resolutionNote: "Customer confirmed" }),
     })
@@ -91,7 +91,7 @@ describe("provider staff", () => {
     openApp("/provider/complaints")
     await userEvent.click(await screen.findByRole("button", { name: "Open complaint 5" }))
     await userEvent.click(await screen.findByRole("button", { name: "Send technician" }))
-    await userEvent.selectOptions(dialog().getByLabelText("Technician"), await dialog().findByRole("option", { name: "Tom (tom@example.com)" }))
+    await userEvent.selectOptions(dialog().getByLabelText("Technician"), await dialog().findByRole("option", { name: "Prajwal (prajwalgawade@electrohub.com)" }))
     await userEvent.click(dialog().getByRole("button", { name: "Send technician" }))
     await dialogClosed()
     expect(requests.find(({ url }) => url.endsWith("/assign"))?.body).toEqual({ technicianId: 7 })
@@ -102,10 +102,10 @@ describe("provider staff", () => {
   })
 
   it("does not offer the present technician again while the work is open", async () => {
-    complaintBackend("PERSONNEL", { status: "IN_PROGRESS", technicianId: 7, technicianName: "Tom" })
+    complaintBackend("PERSONNEL", { status: "IN_PROGRESS", technicianId: 7, technicianName: "Prajwal" })
     openApp("/provider/complaints?complaint=5")
     await userEvent.click(await screen.findByRole("button", { name: "Change technician" }))
-    await dialog().findByRole("option", { name: "Tara (tara@example.com)" })
+    await dialog().findByRole("option", { name: "Siddhi (siddhijaiswal@electrohub.com)" })
     expect(dialog().getAllByRole("option")).toHaveLength(2)
   })
 
@@ -120,7 +120,7 @@ describe("provider staff", () => {
   })
 
   it("closes a fixed complaint only with a note", async () => {
-    const requests = complaintBackend("POC", { status: "FIXED", technicianId: 7, technicianName: "Tom" })
+    const requests = complaintBackend("POC", { status: "FIXED", technicianId: 7, technicianName: "Prajwal" })
     openApp("/provider/complaints?complaint=5")
     await userEvent.click(await screen.findByRole("button", { name: "Resolve" }))
     await userEvent.click(dialog().getByRole("button", { name: "Resolve" }))
@@ -168,7 +168,7 @@ describe("technician", () => {
     const requests = fakeBackend({
       ...loggedIn("TECHNICIAN"), ...providers,
       "GET /platform/technician/complaints": () => ({
-        data: pageOf({ complaintId: 5, description: "No power", status, customerName: "Asha", customerMobileNo: "9876543210", meterNo: "E9B105CEF7", address }),
+        data: pageOf({ complaintId: 5, description: "No power", status, customerName: "Atharva", customerMobileNo: "9876543210", meterNo: "E9B105CEF7", address }),
       }),
       [`PATCH /platform/technician/complaints/5?tenantId=${TENANT_A}`]: ({ body }) => {
         status = (body as { status: string }).status
@@ -176,10 +176,10 @@ describe("technician", () => {
       },
     })
     openApp("/my-complaints")
-    await userEvent.click(await screen.findByRole("button", { name: "Start work for Asha" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Start work for Atharva" }))
     expect(await screen.findByText("In progress")).toBeVisible()
     expect(screen.queryByRole("button", { name: /Start work/ })).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "Report the problem of Asha as fixed" }))
+    await userEvent.click(screen.getByRole("button", { name: "Report the problem of Atharva as fixed" }))
     await userEvent.type(dialog().getByLabelText("What did you do?"), "Changed the fuse")
     await userEvent.click(dialog().getByRole("button", { name: "Report as fixed" }))
     await dialogClosed()

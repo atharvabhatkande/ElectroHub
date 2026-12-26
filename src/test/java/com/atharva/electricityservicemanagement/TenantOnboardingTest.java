@@ -46,7 +46,7 @@ class TenantOnboardingTest extends IntegrationTest {
 
         assertTrue(tenantRepository.findByProviderName(name).isEmpty());
         assertEquals(0,countSchemas("tenant_"+name.toLowerCase()));
-        assertEquals(0,count("SELECT count(*) FROM invitation WHERE email=?",name+"@test.com"));
+        assertEquals(0,count("SELECT count(*) FROM invitation WHERE email=?",name+"@electrohub.com"));
 
         org.mockito.Mockito.reset(emailService);
         onboard(name).andExpect(status().is2xxSuccessful());
@@ -116,7 +116,7 @@ class TenantOnboardingTest extends IntegrationTest {
             jdbcTemplate.execute("CREATE SCHEMA "+schema);
             Flyway.configure().dataSource(jdbcTemplate.getDataSource()).schemas(schema).locations("classpath:db/migration/tenant")
                     .baselineOnMigrate(true).target("7").load().migrate();
-            jdbcTemplate.update("INSERT INTO "+schema+".tenant_users(username,is_enabled) VALUES ('old@test.com',true)");
+            jdbcTemplate.update("INSERT INTO "+schema+".tenant_users(username,is_enabled) VALUES ('old@electrohub.com',true)");
         }
         jdbcTemplate.update("INSERT INTO "+broken.getSchemaName()+".tenant_state(state_name) VALUES ('Goa'),('goa')");
         String versions="SELECT count(*) FROM %s.flyway_schema_history WHERE success AND version IN ('8','9')";
@@ -128,7 +128,7 @@ class TenantOnboardingTest extends IntegrationTest {
             assertEquals(1,count(versions.formatted(broken.getSchemaName())));
             assertEquals(2,count("SELECT count(*) FROM "+broken.getSchemaName()+".tenant_state"));
             //existing users stay as they are, without an invented name
-            assertEquals(1,count("SELECT count(*) FROM "+healthy.getSchemaName()+".tenant_users WHERE username='old@test.com' AND full_name IS NULL"));
+            assertEquals(1,count("SELECT count(*) FROM "+healthy.getSchemaName()+".tenant_users WHERE username='old@electrohub.com' AND full_name IS NULL"));
         }finally {
             jdbcTemplate.update("DELETE FROM "+broken.getSchemaName()+".tenant_state WHERE state_name='goa'");
         }
@@ -139,7 +139,7 @@ class TenantOnboardingTest extends IntegrationTest {
     private org.springframework.test.web.servlet.ResultActions onboard(String name) throws Exception {
         String token=loginPlatform(createPlatformUser(RoleType.SALES));
         return postAs(token,"/platform/tenant/onboard","""
-                {"providerName":"%s","tenantPocEmail":"%s@test.com"}""".formatted(name,name.replace(" ","")));
+                {"providerName":"%s","tenantPocEmail":"%s@electrohub.com"}""".formatted(name,name.replace(" ","")));
     }
 
     private int countSchemas(String schemaName){

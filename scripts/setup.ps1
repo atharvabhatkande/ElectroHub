@@ -41,7 +41,7 @@ function New-DemoEnvironment($postgres) {
         'DB_USERNAME=electrohub_demo'
         "DB_PASSWORD=$password"
         "JWT_SECRET=$(New-RandomText 32)"
-        'ADMIN_EMAIL=super.admin@example.com'
+        'ADMIN_EMAIL=atharvabhatkande@electrohub.com'
         '# The public password of all demo accounts, see docs\DEMO_ACCOUNTS.md'
         'ADMIN_PASSWORD=DemoOnly-2026'
         "PHOTO_DIRECTORY=$photos"

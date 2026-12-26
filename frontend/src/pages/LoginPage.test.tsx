@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { createUser, fakeBackend, openApp, TENANT_A, TOKENS } from "@/test/fakeBackend"
 
-async function fillAndSubmit(email = "asha@example.com", password = "test-password") {
+async function fillAndSubmit(email = "atharvabhatkande@electrohub.com", password = "test-password") {
   await userEvent.type(screen.getByLabelText("Email"), email)
   await userEvent.type(screen.getByLabelText("Password"), password)
   await userEvent.click(screen.getByRole("button", { name: "Log in" }))
@@ -36,9 +36,9 @@ describe("platform login", () => {
     })
     openApp("/login")
     await fillAndSubmit()
-    expect(await screen.findByRole("heading", { name: "Welcome, Asha Rao" })).toBeVisible()
+    expect(await screen.findByRole("heading", { name: "Welcome, Atharva Bhatkande" })).toBeVisible()
     expect(window.location.pathname).toBe("/dashboard")
-    expect(requests[0].body).toEqual({ username: "asha@example.com", password: "test-password" })
+    expect(requests[0].body).toEqual({ username: "atharvabhatkande@electrohub.com", password: "test-password" })
     expect(requests[0].tenantId).toBeUndefined()
     expect(requests[1].token).toBe("Bearer access-1")
     // The access token and the password must never reach the browser storage
@@ -85,7 +85,7 @@ describe("provider login", () => {
     openApp("/tenant/login")
     await userEvent.type(screen.getByLabelText("Organisation ID"), TENANT_A)
     await fillAndSubmit()
-    await screen.findByRole("heading", { name: "Welcome, Asha Rao" })
+    await screen.findByRole("heading", { name: "Welcome, Atharva Bhatkande" })
     expect(window.location.pathname).toBe("/provider/dashboard")
     expect(screen.getAllByText("Provider A").length).toBeGreaterThan(0)
     expect(requests[0].tenantId).toBe(TENANT_A)

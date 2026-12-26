@@ -38,7 +38,7 @@ class StartupTest {
             try(ConfigurableApplicationContext context=start(postgres,port)){
                 assertDoesNotThrow(()->new Socket("localhost",port).close());
                 for(String name:List.of("Healthy","Broken")){
-                    context.getBean(TenantService.class).onBoardTenant(new TenantOnBoardRequest(name,name+"@test.com"),
+                    context.getBean(TenantService.class).onBoardTenant(new TenantOnBoardRequest(name,name+"@electrohub.com"),
                             context.getBean(PlatformUserRepository.class).findAll().getFirst());
                 }
                 schemas=context.getBean(TenantRepository.class).findAll().stream().map(Tenant::getSchemaName).sorted().toList();
@@ -73,6 +73,6 @@ class StartupTest {
     private ConfigurableApplicationContext start(EmbeddedPostgres postgres,int port){
         return new SpringApplicationBuilder(ElectricityservicemanagementApplication.class).profiles("test")
                 .run("--spring.datasource.url="+postgres.getJdbcUrl("postgres","postgres"),"--spring.datasource.username=postgres","--spring.datasource.password=postgres",
-                        "--server.port="+port,"--app.mail.enabled=false","--app.admin.email=admin@test.com","--app.admin.password=secret123");
+                        "--server.port="+port,"--app.mail.enabled=false","--app.admin.email=admin@electrohub.com","--app.admin.password=secret123");
     }
 }

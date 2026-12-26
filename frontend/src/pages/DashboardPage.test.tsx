@@ -100,8 +100,8 @@ it("a technician sees the open work of both kinds", async () => {
   const address = { addressLine: "12 Hill Road", area: "Altinho", city: "Panaji", district: "North Goa", state: "Goa", pincode: "403001" }
   fakeBackend({
     ...loggedIn("TECHNICIAN"), ...providers,
-    "GET /platform/technician/1": { data: pageOf({ meterConnectionRequestId: 1, requestStatus: "ASSIGNED", customerName: "Ravi", meterType: "Household", address }, { meterConnectionRequestId: 2, requestStatus: "COMPLETED", address }) },
-    "GET /platform/technician/complaints": { data: pageOf({ complaintId: 5, status: "IN_PROGRESS", description: "No power", customerName: "Asha", address }, { complaintId: 6, status: "RESOLVED", address }) },
+    "GET /platform/technician/1": { data: pageOf({ meterConnectionRequestId: 1, requestStatus: "ASSIGNED", customerName: "Deep", meterType: "Household", address }, { meterConnectionRequestId: 2, requestStatus: "COMPLETED", address }) },
+    "GET /platform/technician/complaints": { data: pageOf({ complaintId: 5, status: "IN_PROGRESS", description: "No power", customerName: "Atharva", address }, { complaintId: 6, status: "RESOLVED", address }) },
   })
   openApp("/dashboard")
   expect(await screen.findByRole("link", { name: /Fix: No power/ })).toHaveAttribute("href", `/my-complaints?provider=${TENANT_A}`)
@@ -111,16 +111,16 @@ it("a technician sees the open work of both kinds", async () => {
 it("a biller sees readings that wait for a bill", async () => {
   fakeBackend({
     ...loggedIn("BILLER", { locations: [area] }), ...providers, "GET /platform/biller": total(9), "GET /platform/biller/bills": total(0),
-    "GET /platform/biller/meter/meter-readings/biller/1": { data: pageOf({ meterReadingId: 1, billed: false, meterNo: "E9B105CEF7", customerName: "Asha", billingMonth: "2026-12" }, { meterReadingId: 2, billed: true }) },
+    "GET /platform/biller/meter/meter-readings/biller/1": { data: pageOf({ meterReadingId: 1, billed: false, meterNo: "E9B105CEF7", customerName: "Atharva", billingMonth: "2026-12" }, { meterReadingId: 2, billed: true }) },
   })
   openApp("/dashboard")
-  expect(await screen.findByRole("link", { name: /Asha/ })).toHaveAttribute("href", `/meters?provider=${TENANT_A}&area=Altinho&meter=E9B105CEF7`)
+  expect(await screen.findByRole("link", { name: /Atharva/ })).toHaveAttribute("href", `/meters?provider=${TENANT_A}&area=Altinho&meter=E9B105CEF7`)
   expect(await screen.findByText("No bills in the last six months.")).toBeVisible()
 })
 
 it("a CRM agent sees the newest customers", async () => {
-  fakeBackend({ ...loggedIn("CRM_AGENT"), ...providers, "GET /platform/crm/customer": { data: { ...pageOf({ customerId: 3, customerName: "Asha", customerEmail: "a@example.com" }), totalElements: 26 } } })
+  fakeBackend({ ...loggedIn("CRM_AGENT"), ...providers, "GET /platform/crm/customer": { data: { ...pageOf({ customerId: 3, customerName: "Atharva", customerEmail: "a@electrohub.com" }), totalElements: 26 } } })
   openApp("/dashboard")
   expect(await screen.findByText("Customers: 26")).toBeVisible()
-  expect(screen.getByRole("link", { name: /Asha/ })).toHaveAttribute("href", `/customers?provider=${TENANT_A}&customer=3`)
+  expect(screen.getByRole("link", { name: /Atharva/ })).toHaveAttribute("href", `/customers?provider=${TENANT_A}&customer=3`)
 })

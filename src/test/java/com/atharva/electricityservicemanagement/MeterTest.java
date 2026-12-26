@@ -40,7 +40,7 @@ class MeterTest extends WorkflowTest {
         billerToken=loginPlatform(biller);
         query="?tenantId="+tenant.getId();
         PlatformUsers customer=createPlatformUser(RoleType.CUSTOMER);
-        Long customerId=onboardCustomer(crmToken,customer,"Asha Rao",tenant,createTenantLocation(operationalHeadToken,location));
+        Long customerId=onboardCustomer(crmToken,customer,"Atharva Bhatkande",tenant,createTenantLocation(operationalHeadToken,location));
         meterTypeId=createMeterType(operationalHeadToken,"8.55","50",2,0);
         connectionId=createConnection(crmToken,tenant,customer,customerId,meterTypeId);
         meterId=installMeter(tenant,customer,connectionId,100);
@@ -106,7 +106,7 @@ class MeterTest extends WorkflowTest {
     void aCancelledConnectionGetsNoMeter() throws Exception {
         PlatformUsers other=createPlatformUser(RoleType.CUSTOMER);
         TenantLocation tenantLocation=new TenantLocation(1L,1L,1L,1L);
-        Long otherConnection=createConnection(crmToken,tenant,other,onboardCustomer(crmToken,other,"Vikram Shah",tenant,tenantLocation),meterTypeId);
+        Long otherConnection=createConnection(crmToken,tenant,other,onboardCustomer(crmToken,other,"Swapnil Patil",tenant,tenantLocation),meterTypeId);
         Long requestId=readId(postAs(cityHeadToken,"/platform/city-head/assign/technician",connectionRequestBody(tenant,other,otherConnection,technician)).andExpect(status().isCreated()));
         jdbcTemplate.update("UPDATE "+tenant.getSchemaName()+".customer_meter_connection SET connection_status='CANCELLED' WHERE id=?",otherConnection);
 

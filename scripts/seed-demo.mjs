@@ -58,79 +58,79 @@ const idOf = (list, test) => list.find(test) ?? (() => { throw new Error("A reco
 const PLACES = [
   {
     state: "Maharashtra", district: "Pune", city: "Pune City", areas: [["Kothrud", "411038", 18.5074, 73.8077], ["Baner", "411045", 18.559, 73.7868]],
-    heads: [["state.head@example.com", "Sunita Deshmukh"], ["district.head@example.com", "Rahul Joshi"], ["city.head@example.com", "Meera Patil"]],
-    technicians: [["technician@example.com", "Arjun Pawar"], ["technician2@example.com", "Neha Shinde"]], billers: [["biller@example.com", "Kiran More"]],
+    heads: [["atharvaghongade@electrohub.com", "Atharva Ghongade"], ["swapnilpatil.district@electrohub.com", "Swapnil Patil"], ["siddhijaiswal@electrohub.com", "Siddhi Jaiswal"]],
+    technicians: [["prajwalgawade@electrohub.com", "Prajwal Gawade"], ["deeppatil.technician@electrohub.com", "Deep Patil"]], billers: [["atharvabhatkande.biller@electrohub.com", "Atharva Bhatkande"]],
   },
   {
     state: "Goa", district: "North Goa", city: "Panaji", areas: [["Altinho", "403001", 15.4957, 73.8236], ["Miramar", "403002", 15.4824, 73.8075]],
-    heads: [["state.head.goa@example.com", "Anton Dias"], ["district.head.goa@example.com", "Priya Naik"], ["city.head.goa@example.com", "Sameer Kamat"]],
-    technicians: [["technician.goa@example.com", "Ravi Gaonkar"]], billers: [["biller.goa@example.com", "Lena Fernandes"]],
+    heads: [["atharvaghongade.goa@electrohub.com", "Atharva Ghongade"], ["deeppatil.goa@electrohub.com", "Deep Patil"], ["abidkasu.goa@electrohub.com", "Abid Kasu"]],
+    technicians: [["swapnilpatil.goa@electrohub.com", "Swapnil Patil"]], billers: [["siddhijaiswal.goa@electrohub.com", "Siddhi Jaiswal"]],
   },
 ]
-const COMPANY = [["management@example.com", "MANAGEMENT", "Vikram Rao"], ["sales@example.com", "SALES", "Pooja Mehta"], ["sales2@example.com", "SALES", "Imran Shaikh"]]
+const COMPANY = [["deeppatil@electrohub.com", "MANAGEMENT", "Deep Patil"], ["abidkasu@electrohub.com", "SALES", "Abid Kasu"], ["prajwalgawade.sales@electrohub.com", "SALES", "Prajwal Gawade"]]
 const PROVIDERS = [
   {
-    key: "sunrise", name: "Sunrise Power", seller: "sales@example.com",
+    key: "sunrise", name: "Sunrise Power", seller: "abidkasu@electrohub.com",
     types: [
       { meterName: "Household", description: "Homes up to 5 kW", ratePerUnit: 7.5, fixedCharge: 60, photosRequired: 2, photosInterval: 5 },
       { meterName: "Commercial", description: "Shops and offices", ratePerUnit: 11.2, fixedCharge: 180, photosRequired: 2, photosInterval: 5 },
     ],
     newPrice: 8.25,
-    people: ["Leela Iyer", "Manoj Kulkarni", "Farah Khan", "Deepak Verma", "Asmita Jadhav", "Joel Pinto"],
+    people: ["Atharva Bhatkande", "Deep Patil", "Abid Kasu", "Atharva Ghongade", "Siddhi Jaiswal", "Prajwal Gawade"],
   },
   {
-    key: "coastal", name: "Coastal Grid", seller: "sales2@example.com",
+    key: "coastal", name: "Coastal Grid", seller: "prajwalgawade.sales@electrohub.com",
     types: [
       { meterName: "Home Basic", description: "Homes up to 3 kW", ratePerUnit: 6.9, fixedCharge: 85, photosRequired: 1, photosInterval: 5 },
       { meterName: "Business", description: "Shops, hotels and offices", ratePerUnit: 10.4, fixedCharge: 210, photosRequired: 1, photosInterval: 5 },
     ],
     newPrice: 7.35,
-    people: ["Carlos Menezes", "Divya Prabhu", "Nitin Sawant", "Rhea Lobo", "Ganesh Bhat", "Tina Rodrigues"],
+    people: ["Swapnil Patil", "Siddhi Jaiswal", "Atharva Ghongade", "Prajwal Gawade", "Abid Kasu", "Deep Patil"],
   },
 ]
 const PROVIDER_ROLES = [["poc", "POC"], ["operational.head", "OPERATIONAL_HEAD"], ["higher.manager", "HIGHER_MANAGER"], ["manager", "MANAGER"], ["personnel", "PERSONNEL"], ["personnel2", "PERSONNEL"]]
 /** meter: "bills" has the full history, "read" has a reading without a bill, "new" has just been installed, "sent" waits for the technician, "waiting" for the city head */
 const CUSTOMERS = [
-  { email: "customer@example.com", name: "Aarav Sharma", mobile: "9000000001", contracts: [["sunrise", "Kothrud", 0, "bills", 118], ["coastal", "Altinho", 0, "bills", 64]] },
-  { email: "customer2@example.com", name: "Isha Kapoor", mobile: "9000000002", contracts: [["sunrise", "Kothrud", 0, "read", 142]] },
-  { email: "customer3@example.com", name: "Rohan Gokhale", mobile: "9000000003", contracts: [["sunrise", "Baner", 1, "bills", 410]] },
-  { email: "customer4@example.com", name: "Sana Mirza", mobile: "9000000004", contracts: [["sunrise", "Baner", 0, "sent"]] },
-  { email: "customer5@example.com", name: "Dev Malhotra", mobile: "9000000005", contracts: [["sunrise", "Kothrud", 0, "waiting"]] },
-  { email: "customer6@example.com", name: "Maria Souza", mobile: "9000000006", contracts: [["coastal", "Altinho", 0, "bills", 96]] },
-  { email: "customer7@example.com", name: "Nikhil Parab", mobile: "9000000007", contracts: [["coastal", "Miramar", 1, "read", 355]] },
-  { email: "customer8@example.com", name: "Tara Bandekar", mobile: "9000000008", contracts: [["coastal", "Miramar", 0, "new"], ["sunrise", "Altinho", 0, "waiting"]] },
+  { email: "swapnilpatil@electrohub.com", name: "Swapnil Patil", mobile: "9000000001", contracts: [["sunrise", "Kothrud", 0, "bills", 118], ["coastal", "Altinho", 0, "bills", 64]] },
+  { email: "siddhijaiswal.customer@electrohub.com", name: "Siddhi Jaiswal", mobile: "9000000002", contracts: [["sunrise", "Kothrud", 0, "read", 142]] },
+  { email: "abidkasu.customer@electrohub.com", name: "Abid Kasu", mobile: "9000000003", contracts: [["sunrise", "Baner", 1, "bills", 410]] },
+  { email: "atharvaghongade.customer@electrohub.com", name: "Atharva Ghongade", mobile: "9000000004", contracts: [["sunrise", "Baner", 0, "sent"]] },
+  { email: "atharvabhatkande.customer@electrohub.com", name: "Atharva Bhatkande", mobile: "9000000005", contracts: [["sunrise", "Kothrud", 0, "waiting"]] },
+  { email: "prajwalgawade.customer@electrohub.com", name: "Prajwal Gawade", mobile: "9000000006", contracts: [["coastal", "Altinho", 0, "bills", 96]] },
+  { email: "siddhijaiswal.business@electrohub.com", name: "Siddhi Jaiswal", mobile: "9000000007", contracts: [["coastal", "Miramar", 1, "read", 355]] },
+  { email: "deeppatil.customer@electrohub.com", name: "Deep Patil", mobile: "9000000008", contracts: [["coastal", "Miramar", 0, "new"], ["sunrise", "Altinho", 0, "waiting"]] },
 ]
 /** The steps that already happened: who worked on the complaint, and how it ended */
 const COMPLAINTS = [
-  { customer: "customer@example.com", key: "sunrise", text: "The meter display is dark since this morning.", days: 0, steps: [] },
-  { customer: "customer3@example.com", key: "sunrise", text: "The main switch next to the meter becomes hot.", days: 1, steps: ["assign"] },
-  { customer: "customer2@example.com", key: "sunrise", text: "Power fails for some minutes every evening.", days: 3, steps: ["assign", "start"] },
-  { customer: "customer@example.com", key: "sunrise", text: "The meter makes a loud humming noise.", days: 6, steps: ["assign", "fix"] },
-  { customer: "customer3@example.com", key: "sunrise", text: "Two technicians came, but the voltage is still too low.", days: 9, steps: ["assign", "fix", "escalate"] },
-  { customer: "customer2@example.com", key: "sunrise", text: "The seal of the meter is broken.", days: 40, steps: ["assign", "fix", "resolve"] },
-  { customer: "customer@example.com", key: "coastal", text: "No power on the upper floor.", days: 25, steps: ["assign", "fix", "resolve"] },
-  { customer: "customer6@example.com", key: "coastal", text: "The cover of the meter box is missing.", days: 2, steps: ["escalate"] },
-  { customer: "customer7@example.com", key: "coastal", text: "The meter counts although everything is switched off.", days: 0, steps: [] },
+  { customer: "swapnilpatil@electrohub.com", key: "sunrise", text: "The meter display is dark since this morning.", days: 0, steps: [] },
+  { customer: "abidkasu.customer@electrohub.com", key: "sunrise", text: "The main switch next to the meter becomes hot.", days: 1, steps: ["assign"] },
+  { customer: "siddhijaiswal.customer@electrohub.com", key: "sunrise", text: "Power fails for some minutes every evening.", days: 3, steps: ["assign", "start"] },
+  { customer: "swapnilpatil@electrohub.com", key: "sunrise", text: "The meter makes a loud humming noise.", days: 6, steps: ["assign", "fix"] },
+  { customer: "abidkasu.customer@electrohub.com", key: "sunrise", text: "Two technicians came, but the voltage is still too low.", days: 9, steps: ["assign", "fix", "escalate"] },
+  { customer: "siddhijaiswal.customer@electrohub.com", key: "sunrise", text: "The seal of the meter is broken.", days: 40, steps: ["assign", "fix", "resolve"] },
+  { customer: "swapnilpatil@electrohub.com", key: "coastal", text: "No power on the upper floor.", days: 25, steps: ["assign", "fix", "resolve"] },
+  { customer: "prajwalgawade.customer@electrohub.com", key: "coastal", text: "The cover of the meter box is missing.", days: 2, steps: ["escalate"] },
+  { customer: "siddhijaiswal.business@electrohub.com", key: "coastal", text: "The meter counts although everything is switched off.", days: 0, steps: [] },
 ]
 
 // ---------- steps
 
 async function createCompany() {
   const admin = await as(ADMIN)
-  await call("PATCH", "/platform/me", { token: admin, body: { fullName: "Nandini Bose" } })
+  await call("PATCH", "/platform/me", { token: admin, body: { fullName: "Atharva Bhatkande" } })
   for (const [email, role, name] of COMPANY) {
     await call("POST", "/platform/invite", { token: admin, body: { email, role } })
     await register(email, name)
   }
-  for (const [email, name] of [["crm@example.com", "Omkar Salvi"], ["crm2@example.com", "Julia Costa"]]) {
-    await call("POST", "/platform/invite", { token: await as("management@example.com"), body: { email, role: "CRM_AGENT" } })
+  for (const [email, name] of [["abidkasu.crm@electrohub.com", "Abid Kasu"], ["atharvaghongade.crm@electrohub.com", "Atharva Ghongade"]]) {
+    await call("POST", "/platform/invite", { token: await as("deeppatil@electrohub.com"), body: { email, role: "CRM_AGENT" } })
     await register(email, name)
   }
 }
 
 async function createPlace(place) {
   const [[stateHead, stateName], [districtHead, districtName], [cityHead, cityName]] = place.heads
-  const { id: stateId } = await call("POST", "/platform/state", { token: await as("management@example.com"), body: { name: place.state, stateHeadEmail: stateHead } })
+  const { id: stateId } = await call("POST", "/platform/state", { token: await as("deeppatil@electrohub.com"), body: { name: place.state, stateHeadEmail: stateHead } })
   await register(stateHead, stateName)
   const { id: districtId } = await call("POST", "/platform/district", { token: await as(stateHead), body: { stateId, districtName: place.district, districtHeadEmail: districtHead } })
   await register(districtHead, districtName)
@@ -149,7 +149,11 @@ async function createPlace(place) {
   }
 }
 
-const staffEmail = (provider, name) => `${name}.${provider.key}@example.com`
+/** "Deep Patil" with the job "operational.head" at Sunrise Power is deeppatil.sunrise@electrohub.com */
+function staffEmail(provider, job) {
+  const person = provider.people[PROVIDER_ROLES.findIndex(([name]) => name === job)]
+  return `${person.toLowerCase().replace(" ", "")}.${provider.key}@electrohub.com`
+}
 
 async function createProvider(provider) {
   await call("POST", "/platform/tenant/onboard", { token: await as(provider.seller), body: { providerName: provider.name, tenantPocEmail: staffEmail(provider, "poc") } })
@@ -183,7 +187,7 @@ async function createProvider(provider) {
 }
 
 const placeOf = (areaName) => PLACES.find(({ areas }) => areas.some(([name]) => name === areaName))
-const crmOf = (areaName) => (placeOf(areaName) === PLACES[0] ? "crm@example.com" : "crm2@example.com")
+const crmOf = (areaName) => (placeOf(areaName) === PLACES[0] ? "abidkasu.crm@electrohub.com" : "atharvaghongade.crm@electrohub.com")
 
 /** Registers the customers and brings every contract to its state. Returns the installed meters. */
 async function createCustomers() {
@@ -282,7 +286,7 @@ async function createBills(meters) {
   const [ready, needsPhotos] = withHistory.filter(({ state }) => state === "read")
   await readMeter(ready, MONTHS, { withPhotos: true, withBill: false })
   await readMeter(needsPhotos, MONTHS, { withPhotos: false, withBill: false })
-  return first // customer@example.com at Sunrise Power is left for the demonstration
+  return first // swapnilpatil@electrohub.com at Sunrise Power is left for the demonstration
 }
 
 async function createComplaints() {
@@ -314,7 +318,7 @@ async function createComplaints() {
 }
 
 async function createOfficeData() {
-  const token = await as("management@example.com")
+  const token = await as("deeppatil@electrohub.com")
   for (const { id: tenantId, seller: salesPersonEmail } of PROVIDERS) await call("POST", "/platform/portfolio", { token, body: { tenantId, salesPersonEmail } })
   const dueDate = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString().slice(0, 19)
   const invoices = [[0, 48000, "PAID"], [0, 52500, "PAID"], [0, 52500, "PENDING"], [1, 31000, "PAID"], [1, 34250.5, "DUE"]]
@@ -326,8 +330,8 @@ async function createOfficeData() {
     await call("PATCH", `/platform/tenant-billing/status/${newest.tenantBillingId}`, { token, body: { billingStatus } })
   }
   // These two are never accepted, so the lists of open invitations are not empty
-  await call("POST", "/platform/invite", { token: await as("crm@example.com"), body: { email: "future.customer@example.com", role: "CUSTOMER" } })
-  await call("POST", "/tenant/invite", { token: await as(staffEmail(PROVIDERS[0], "poc"), PROVIDERS[0].id), body: { email: "future.manager.sunrise@example.com", role: "MANAGER" } })
+  await call("POST", "/platform/invite", { token: await as("abidkasu.crm@electrohub.com"), body: { email: "future.customer@electrohub.com", role: "CUSTOMER" } })
+  await call("POST", "/tenant/invite", { token: await as(staffEmail(PROVIDERS[0], "poc"), PROVIDERS[0].id), body: { email: "future.manager.sunrise@electrohub.com", role: "MANAGER" } })
 }
 
 // ---------- start

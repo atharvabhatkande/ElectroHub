@@ -70,7 +70,7 @@ It creates two providers and accounts for all 15 roles through the normal API. A
 
 ## 6. Log in
 
-Take an account from [DEMO_ACCOUNTS.md](DEMO_ACCOUNTS.md). Good for the first time: `management@example.com`, then `customer@example.com`. What to click is in [USER_MANUAL.md](USER_MANUAL.md).
+Take an account from [DEMO_ACCOUNTS.md](DEMO_ACCOUNTS.md). Good for the first time: `deeppatil@electrohub.com`, then `swapnilpatil@electrohub.com`. What to click is in [USER_MANUAL.md](USER_MANUAL.md).
 
 ## 7. Stop and start again
 

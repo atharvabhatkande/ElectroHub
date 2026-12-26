@@ -5,11 +5,11 @@ Every provider is a tenant with **its own PostgreSQL schema**, created while the
 
 **Java 21 · Spring Boot 4 · Spring Security · Hibernate · Flyway · PostgreSQL · React 19 · TypeScript**
 
-ElectroHub is a portfolio project. It runs locally with invented demo data and is not deployed.
+ElectroHub is a portfolio project. It runs locally with sample data and is not deployed.
 
 ![Provider dashboard](docs/screenshots/provider-dashboard.jpg)
 
-**Contents:** [Problem](#problem-statement) · [Features](#key-features) · [Technology](#technology-stack) · [Architecture](#system-architecture) · [Multi-tenancy](#multi-tenant-architecture) ·
+**Contents:** [Problem](#problem-statement) · [Features](#key-features) · [Screenshots](#screenshots) · [Technology](#technology-stack) · [Architecture](#system-architecture) · [Multi-tenancy](#multi-tenant-architecture) ·
 [Database](#database-design) · [Security](#authentication-and-authorization) · [Workflows](#application-workflows) · [Frontend](#frontend-architecture) · [Setup](#getting-started) · [Tests](#tests) ·
 [Limits](#known-limits) · [Attribution](#attribution)
 
@@ -35,6 +35,28 @@ Electricity providers need people who install meters, read them every month, cre
 | Billing | Exact calculation with `BigDecimal`, one bill per reading, bill by email |
 | Complaints | Call centres with assigned areas, three levels, technician visits, history |
 | Frontend | 25 business pages, dashboards for 15 roles, phone layout, light and dark theme |
+
+## Screenshots
+
+All pictures come from the running application with the demo data.
+
+| Dashboard of a customer | Electricity bill |
+|---|---|
+| ![Dashboard of a customer](docs/screenshots/customer-dashboard.jpg) | ![Electricity bill](docs/screenshots/bill-details.jpg) |
+
+| Sending a technician | Meter reading with photo |
+|---|---|
+| ![Sending a technician](docs/screenshots/assign-technician.jpg) | ![Meter reading with photo](docs/screenshots/photo-upload.jpg) |
+
+| Complaints of a provider | Comparing providers |
+|---|---|
+| ![Complaints of a provider](docs/screenshots/provider-complaints.jpg) | ![Comparing providers](docs/screenshots/compare-providers.jpg) |
+
+| Dark theme | Phone |
+|---|---|
+| <img src="docs/screenshots/dark-theme.jpg" alt="Dark theme" width="640"> | <img src="docs/screenshots/mobile-layout.jpg" alt="Phone" width="190"> |
+
+More pictures with explanations: [USER_MANUAL.md](docs/USER_MANUAL.md).
 
 ## Technology stack
 
@@ -263,12 +285,6 @@ One React application serves all roles. [`navigation.ts`](frontend/src/routes/na
 - **Forms:** React Hook Form with Zod for quick messages. The backend checks everything again.
 - **Private photos** are loaded with the token, never by a public address.
 
-| Bill | Assign a technician | Phone |
-|---|---|---|
-| ![Bill](docs/screenshots/bill-details.jpg) | ![Assign a technician](docs/screenshots/assign-technician.jpg) | ![Phone](docs/screenshots/mobile-layout.jpg) |
-
-More pictures with explanations: [USER_MANUAL.md](docs/USER_MANUAL.md).
-
 ## Project structure
 
 ```text
@@ -387,4 +403,4 @@ Project by [Atharva Bhatkande](https://github.com/atharvabhatkande). The backend
 documentation were developed with the help of an AI coding assistant.
 
 The components in `frontend/src/components/ui` come from [shadcn/ui](https://ui.shadcn.com). All other libraries are listed in `pom.xml` and `frontend/package.json` and have their own licences.
-All people, companies, addresses and rates in the demo data are invented.
+The accounts, companies, addresses and rates in the demo are sample data.

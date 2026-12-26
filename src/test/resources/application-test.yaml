@@ -1,7 +1,7 @@
 # Values used only by the automated tests. The database URL is set in IntegrationTest.
 spring:
   mail:
-    username: test@example.com
+    username: test@electrohub.com
     password: not-used
   jpa:
     show-sql: false

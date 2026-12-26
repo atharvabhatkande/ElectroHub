@@ -5,7 +5,7 @@ import { getLastMonths } from "@/lib/format"
 import { fakeBackend, loggedIn, openApp, pageOf, TENANT_A } from "@/test/fakeBackend"
 
 const bill = {
-  billId: 12, billNumber: "5315817DB5", customerName: "Asha Kulkarni", customerEmail: "c@example.com", meterNumber: "E9B105CEF7", meterType: "Household", billingMonth: "2026-11",
+  billId: 12, billNumber: "5315817DB5", customerName: "Swapnil Patil", customerEmail: "c@electrohub.com", meterNumber: "E9B105CEF7", meterType: "Household", billingMonth: "2026-11",
   previousReading: 100, currentReading: 223, unitsConsumed: 123, ratePerUnit: 8.55, amount: 1051.65, taxPercent: 18, tax: 189.3, fixedCharge: 50, totalAmount: 1290.95,
   billStatus: "PENDING", generatedAt: "2026-11-26T12:08:52", dueDate: "2026-12-26T12:08:52",
 }
@@ -16,7 +16,7 @@ describe("biller", () => {
   it("sends the filters and the order to the backend", async () => {
     const requests = fakeBackend({ ...billerSession(), ...providers, "GET /platform/biller/bills": { data: pageOf(bill) } })
     openApp("/bills")
-    expect(await screen.findByText("Asha Kulkarni")).toBeVisible()
+    expect(await screen.findByText("Swapnil Patil")).toBeVisible()
     await userEvent.type(screen.getByLabelText("Complete meter number"), "e9b105cef7")
     await userEvent.selectOptions(screen.getByLabelText("Month"), getLastMonths(1)[0])
     await userEvent.selectOptions(screen.getByLabelText("Status"), "Pending")
@@ -53,7 +53,7 @@ describe("customer", () => {
   it("opens the bills of one own meter", async () => {
     const requests = fakeBackend({
       ...customer(), "GET /platform/customer/bills": { data: pageOf(bill) },
-      "GET /platform/customer/profile": { data: { customerId: 1, customerName: "Asha", customerEmail: "c@example.com", mobileNo: "9876543210", active: true, addresses: [], connections: [] } },
+      "GET /platform/customer/profile": { data: { customerId: 1, customerName: "Atharva", customerEmail: "c@electrohub.com", mobileNo: "9876543210", active: true, addresses: [], connections: [] } },
     })
     openApp("/customer/meters")
     await userEvent.click(await screen.findByRole("link", { name: "Bills of meter E9B105CEF7" }))
@@ -85,16 +85,16 @@ describe("provider", () => {
   it.each(["POC", "PERSONNEL"])("%s reads the bills of one customer and changes nothing", async (role) => {
     const requests = fakeBackend({
       ...loggedIn(role, { providerName: "Alpha Power" }), "GET /tenant/bill": { data: pageOf(bill) }, "GET /tenant/bill/12": { data: bill },
-      "GET /tenant/customer/3": { data: { customerId: 3, customerName: "Asha Kulkarni", addresses: [], connections: [] } },
+      "GET /tenant/customer/3": { data: { customerId: 3, customerName: "Swapnil Patil", addresses: [], connections: [] } },
     })
     openApp("/provider/bills?customer=3")
-    expect(await screen.findByText("Only Asha Kulkarni")).toBeVisible()
+    expect(await screen.findByText("Only Swapnil Patil")).toBeVisible()
     expect(requests.find(({ url }) => url === "/tenant/bill")?.params.customerId).toBe("3")
     await userEvent.click(await screen.findByRole("button", { name: "Details of bill 5315817DB5" }))
     expect(await screen.findByRole("heading", { name: "Alpha Power" })).toBeVisible()
     expect(screen.queryByRole("button", { name: "Send again" })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "All bills" }))
-    await userEvent.click(await screen.findByRole("button", { name: "Remove filter: Only Asha Kulkarni" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Remove filter: Only Swapnil Patil" }))
     await waitFor(() => expect(requests.at(-1)?.params.customerId).toBeUndefined())
   })
 })

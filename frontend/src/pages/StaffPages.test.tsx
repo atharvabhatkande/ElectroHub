@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 import { fakeBackend, loggedIn, openApp, pageOf } from "@/test/fakeBackend"
 
-const person = (staffId: number, role: string, enabled = true) => ({ staffId, fullName: `Person ${staffId}`, email: `p${staffId}@example.com`, role, enabled })
+const person = (staffId: number, role: string, enabled = true) => ({ staffId, fullName: `Person ${staffId}`, email: `p${staffId}@electrohub.com`, role, enabled })
 
 describe("platform staff", () => {
   const list = pageOf(person(1, "MANAGEMENT"), person(2, "SALES"), person(3, "BILLER", false))
@@ -11,17 +11,17 @@ describe("platform staff", () => {
   it("shows the staff, and status actions only for lower roles", async () => {
     fakeBackend({ ...loggedIn("MANAGEMENT"), "GET /platform/staff": { data: list }, "GET /platform/state": { data: pageOf() } })
     openApp("/staff")
-    expect(await screen.findByText("p2@example.com")).toBeVisible()
+    expect(await screen.findByText("p2@electrohub.com")).toBeVisible()
     expect(within(screen.getByRole("row", { name: /p3@/ })).getByText("Disabled")).toBeVisible()
-    expect(screen.getByRole("button", { name: "Disable p2@example.com" })).toBeVisible()
-    expect(screen.getByRole("button", { name: "Enable p3@example.com" })).toBeVisible()
-    expect(screen.queryByRole("button", { name: "Disable p1@example.com" })).not.toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Disable p2@electrohub.com" })).toBeVisible()
+    expect(screen.getByRole("button", { name: "Enable p3@electrohub.com" })).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Disable p1@electrohub.com" })).not.toBeInTheDocument()
   })
 
   it("a head sees details but cannot change accounts", async () => {
     fakeBackend({ ...loggedIn("CITY_HEAD"), "GET /platform/staff": { data: pageOf(person(3, "BILLER")) }, "GET /platform/city": { data: pageOf() } })
     openApp("/staff")
-    expect(await screen.findByRole("button", { name: "Details of p3@example.com" })).toBeVisible()
+    expect(await screen.findByRole("button", { name: "Details of p3@electrohub.com" })).toBeVisible()
     expect(screen.queryByRole("button", { name: /^Disable/ })).not.toBeInTheDocument()
   })
 
@@ -37,10 +37,10 @@ describe("platform staff", () => {
       },
     })
     openApp("/staff")
-    await userEvent.click(await screen.findByRole("button", { name: "Disable p2@example.com" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Disable p2@electrohub.com" }))
     expect(requests.some(({ method }) => method === "PATCH")).toBe(false)
     await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Disable account" }))
-    expect(await screen.findByRole("button", { name: "Enable p2@example.com" })).toBeVisible()
+    expect(await screen.findByRole("button", { name: "Enable p2@electrohub.com" })).toBeVisible()
     expect(requests.find(({ method }) => method === "PATCH")?.body).toEqual({ enabled: false })
   })
 
@@ -50,21 +50,21 @@ describe("platform staff", () => {
       "PATCH /platform/staff/2/status": { status: 403, message: "Not your staff" },
     })
     openApp("/staff")
-    await userEvent.click(await screen.findByRole("button", { name: "Disable p2@example.com" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Disable p2@electrohub.com" }))
     await userEvent.click(screen.getByRole("button", { name: "Disable account" }))
     expect(await within(screen.getByRole("alertdialog")).findByText("Not your staff")).toBeVisible()
   })
 
   it("filters by location, and a new state removes the chosen district", async () => {
-    const state = (stateId: number, stateName: string) => ({ stateId, stateName, stateHeadEmail: "h@example.com" })
+    const state = (stateId: number, stateName: string) => ({ stateId, stateName, stateHeadEmail: "h@electrohub.com" })
     const requests = fakeBackend({
       ...loggedIn("MANAGEMENT"),
       "GET /platform/staff": { data: list },
       "GET /platform/state": { data: pageOf(state(1, "Goa"), state(2, "Kerala")) },
       "GET /platform/district": {
         data: pageOf(
-          { districtId: 5, districtName: "North Goa", districtHeadEmail: "d@example.com", state: state(1, "Goa") },
-          { districtId: 6, districtName: "Idukki", districtHeadEmail: "d@example.com", state: state(2, "Kerala") },
+          { districtId: 5, districtName: "North Goa", districtHeadEmail: "d@electrohub.com", state: state(1, "Goa") },
+          { districtId: 6, districtName: "Idukki", districtHeadEmail: "d@electrohub.com", state: state(2, "Kerala") },
         ),
       },
       "GET /platform/city": { data: pageOf() },
@@ -103,8 +103,8 @@ describe("provider staff", () => {
   it("an operational head cannot change the contact person", async () => {
     fakeBackend({ ...loggedIn("OPERATIONAL_HEAD"), "GET /tenant/staff": { data: pageOf(person(1, "POC"), person(2, "MANAGER")) } })
     openApp("/provider/staff")
-    expect(await screen.findByRole("button", { name: "Disable p2@example.com" })).toBeVisible()
-    expect(screen.queryByRole("button", { name: "Disable p1@example.com" })).not.toBeInTheDocument()
+    expect(await screen.findByRole("button", { name: "Disable p2@electrohub.com" })).toBeVisible()
+    expect(screen.queryByRole("button", { name: "Disable p1@electrohub.com" })).not.toBeInTheDocument()
   })
 
   it("explains an empty list and an error", async () => {

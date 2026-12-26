@@ -6,9 +6,9 @@ import { fakeBackend, loggedIn, openApp, pageOf, TENANT_A, TENANT_B } from "@/te
 const dialog = () => within(screen.getByRole("dialog"))
 const providers = { "GET /platform/providers": { data: pageOf({ tenantId: TENANT_A, providerName: "Alpha Power" }, { tenantId: TENANT_B, providerName: "Beta Power" }) } }
 const place = { stateId: 1, stateName: "Goa", districtId: 2, districtName: "North Goa", cityId: 3, cityName: "Panaji", areaId: 4, areaName: "Altinho", pincode: "403001" }
-const row = (customerId: number, customerName: string) => ({ customerId, customerName, customerEmail: `c${customerId}@example.com`, mobileNo: "9876543210", active: true })
+const row = (customerId: number, customerName: string) => ({ customerId, customerName, customerEmail: `c${customerId}@electrohub.com`, mobileNo: "9876543210", active: true })
 const address = { addressId: 7, state: "Goa", district: "North Goa", city: "Panaji", area: "Altinho", pincode: "403001", addressLine: "12 Hill Road", landMark: null }
-const details = (...connections: object[]) => ({ ...row(5, "Asha Kulkarni"), addresses: [address], connections })
+const details = (...connections: object[]) => ({ ...row(5, "Swapnil Patil"), addresses: [address], connections })
 const offer = { meterTypeId: 3, meterName: "Household", description: "Homes", ratePerUnit: 8.55, fixedCharge: 50 }
 
 describe("customers of the service company", () => {
@@ -33,7 +33,7 @@ describe("customers of the service company", () => {
     const requests = fakeBackend({
       ...loggedIn("CRM_AGENT"), ...providers,
       "GET /platform/crm/tenant/locations": { data: pageOf(place) },
-      "GET /platform/crm/customer": ({ params }) => ({ data: { ...pageOf(row(1, "Asha")), page: params.page, totalElements: 125, totalPages: 13, last: false } }),
+      "GET /platform/crm/customer": ({ params }) => ({ data: { ...pageOf(row(1, "Atharva")), page: params.page, totalElements: 125, totalPages: 13, last: false } }),
     })
     const lastParams = () => requests.findLast(({ url }) => url === "/platform/crm/customer")?.params
     openApp(`/customers?provider=${TENANT_A}`)
@@ -63,8 +63,8 @@ describe("customers of the service company", () => {
     })
     openApp(`/customers?provider=${TENANT_A}`)
     await userEvent.click(await screen.findByRole("button", { name: "Register customer" }))
-    await userEvent.type(dialog().getByLabelText("Email of the account"), "c5@example.com")
-    await userEvent.type(dialog().getByLabelText("Name"), "Asha Kulkarni")
+    await userEvent.type(dialog().getByLabelText("Email of the account"), "c5@electrohub.com")
+    await userEvent.type(dialog().getByLabelText("Name"), "Swapnil Patil")
     await userEvent.type(dialog().getByLabelText("Mobile number"), "12")
     await userEvent.type(dialog().getByLabelText("House and street"), "12 Hill Road")
     await userEvent.click(dialog().getByRole("button", { name: "Register customer" }))
@@ -80,9 +80,9 @@ describe("customers of the service company", () => {
     await userEvent.click(dialog().getByRole("button", { name: "Register customer" }))
     expect(await dialog().findByText(/There is no account with this email/)).toBeVisible()
     await userEvent.click(dialog().getByRole("button", { name: "Register customer" }))
-    expect(await screen.findByRole("heading", { name: "Asha Kulkarni" })).toBeVisible()
+    expect(await screen.findByRole("heading", { name: "Swapnil Patil" })).toBeVisible()
     expect(requests.find(({ method, url }) => method === "POST" && url === "/platform/crm/customer/on-board")?.body).toEqual({
-      tenantId: TENANT_A, username: "c5@example.com", customerName: "Asha Kulkarni", mobileNo: "9876543210", stateId: 1, districtId: 2, cityId: 3, areaId: 4, addressLine: "12 Hill Road",
+      tenantId: TENANT_A, username: "c5@electrohub.com", customerName: "Swapnil Patil", mobileNo: "9876543210", stateId: 1, districtId: 2, cityId: 3, areaId: 4, addressLine: "12 Hill Road",
     })
   })
 
@@ -106,7 +106,7 @@ describe("customers of the service company", () => {
     expect(await screen.findByText("Given when the meter is installed")).toBeVisible()
     expect(screen.queryByRole("button", { name: "Request a meter" })).not.toBeInTheDocument()
     expect(requests.find(({ method, url }) => method === "POST" && url === "/platform/crm/meter-connection")?.body)
-      .toEqual({ tenantId: TENANT_A, customerEmail: "c5@example.com", addressId: 7, meterTypeId: 3 })
+      .toEqual({ tenantId: TENANT_A, customerEmail: "c5@electrohub.com", addressId: 7, meterTypeId: 3 })
   })
 })
 
@@ -115,12 +115,12 @@ describe("customers of the provider", () => {
     fakeBackend({
       ...loggedIn("PERSONNEL"),
       "GET /tenant/area/page/0": { data: [] },
-      "GET /tenant/customer": { data: pageOf(row(5, "Asha Kulkarni")) },
+      "GET /tenant/customer": { data: pageOf(row(5, "Swapnil Patil")) },
       "GET /tenant/customer/5": { data: details() },
     })
     openApp("/provider/customers")
     expect(screen.queryByRole("button", { name: /Register|Invite/ })).not.toBeInTheDocument()
-    await userEvent.click(await screen.findByRole("button", { name: "Details of c5@example.com" }))
+    await userEvent.click(await screen.findByRole("button", { name: "Details of c5@electrohub.com" }))
     expect(await screen.findByText("12 Hill Road, Altinho, Panaji, North Goa, Goa 403001")).toBeVisible()
     expect(screen.getByText("No meter was requested yet.")).toBeVisible()
     expect(screen.queryByRole("button", { name: /Request|Change/ })).not.toBeInTheDocument()

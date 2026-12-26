@@ -130,7 +130,7 @@ class StaffTest extends IntegrationTest {
 
     @Test
     void aCityHeadSeesATechnicianTheyInvitedBeforeAnAreaIsAssigned() throws Exception {
-        String email=unique("technician")+"@test.com";
+        String email=unique("technician")+"@electrohub.com";
         String token=loginPlatform(cityHead);
         postAs(token,"/platform/invite","{\"email\":\"%s\",\"role\":\"TECHNICIAN\"}".formatted(email)).andExpect(status().isCreated());
         registerInvited(email);

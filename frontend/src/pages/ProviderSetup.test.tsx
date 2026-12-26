@@ -128,7 +128,7 @@ describe("meter types", () => {
 
 describe("call centres", () => {
   const centre = { bpoId: 4, bpoName: "Goa centre", stateId: 1, stateName: "Goa", active: true }
-  const person = (staffId: number, fullName: string, role: string) => ({ staffId, fullName, email: `p${staffId}@example.com`, role, enabled: true })
+  const person = (staffId: number, fullName: string, role: string) => ({ staffId, fullName, email: `p${staffId}@electrohub.com`, role, enabled: true })
   const place = (areaId: number, areaName: string) => ({ stateId: 1, stateName: "Goa", districtId: 5, districtName: "North Goa", cityId: 9, cityName: "Panaji", areaId, areaName, pincode: "403001" })
 
   it("offers only states without a call centre", async () => {
@@ -155,8 +155,8 @@ describe("call centres", () => {
     const requests = fakeBackend({
       ...loggedIn("OPERATIONAL_HEAD"),
       "GET /tenant/bpo": { data: pageOf(centre) },
-      "GET /tenant/staff": { data: pageOf(person(1, "Paul", "POC"), person(2, "Meera", "PERSONNEL"), person(3, "Nina", "MANAGER")) },
-      "GET /tenant/bpo/4/staff": () => ({ data: [{ staff: person(2, "Meera", "PERSONNEL"), areas: areaIds.map((id) => place(id, id === 11 ? "Altinho" : "Miramar")) }] }),
+      "GET /tenant/staff": { data: pageOf(person(1, "Swapnil", "POC"), person(2, "Siddhi", "PERSONNEL"), person(3, "Deep", "MANAGER")) },
+      "GET /tenant/bpo/4/staff": () => ({ data: [{ staff: person(2, "Siddhi", "PERSONNEL"), areas: areaIds.map((id) => place(id, id === 11 ? "Altinho" : "Miramar")) }] }),
       "GET /tenant/area/page/0": {
         data: [
           { stateId: 1, stateName: "Goa", districts: [{ districtId: 5, districtName: "North Goa", cities: [{ cityId: 9, cityName: "Panaji", areas: [{ areaId: 11, areaName: "Altinho", pincode: "1" }, { areaId: 12, areaName: "Miramar", pincode: "1" }] }] }] },
@@ -171,9 +171,9 @@ describe("call centres", () => {
     openApp("/provider/call-centres")
     await userEvent.click(await screen.findByRole("button", { name: "Staff and areas of Goa centre" }))
     expect(await screen.findByRole("cell", { name: "Altinho (Panaji)" })).toBeVisible()
-    expect(within(screen.getByRole("row", { name: /Nina/ })).getByText("None, sees no complaints")).toBeVisible()
-    expect(screen.queryByText("Paul")).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "Choose areas of p2@example.com" }))
+    expect(within(screen.getByRole("row", { name: /Deep/ })).getByText("None, sees no complaints")).toBeVisible()
+    expect(screen.queryByText("Swapnil")).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Choose areas of p2@electrohub.com" }))
     expect(await dialog().findByLabelText("Altinho (Panaji)")).toBeChecked()
     expect(dialog().queryByLabelText("Top Station (Munnar)")).not.toBeInTheDocument()
     await userEvent.click(dialog().getByLabelText("Miramar (Panaji)"))
