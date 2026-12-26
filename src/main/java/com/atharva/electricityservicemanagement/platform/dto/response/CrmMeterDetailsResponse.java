@@ -2,6 +2,8 @@ package com.atharva.electricityservicemanagement.platform.dto.response;
 
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -12,6 +14,6 @@ public class CrmMeterDetailsResponse {
     private String meterName;
     private String description;
 
-    private Double ratePerUnit;
-    private Double fixedCharge;
+    private BigDecimal ratePerUnit;
+    private BigDecimal fixedCharge;
 }

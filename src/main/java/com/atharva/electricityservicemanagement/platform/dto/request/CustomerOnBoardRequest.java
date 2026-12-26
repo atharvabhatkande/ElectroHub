@@ -3,6 +3,8 @@ package com.atharva.electricityservicemanagement.platform.dto.request;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 
 import static com.atharva.electricityservicemanagement.common.constants.ValidationConstants.*;
@@ -21,9 +23,11 @@ public class CustomerOnBoardRequest {
     private String tenantId;
     @NotNull(message = NOT_NULL)
     @NotBlank(message = NOT_BLANK)
+    @Size(max = 100,message = TOO_LONG)
     private String customerName;
     @NotNull(message = NOT_NULL)
     @NotBlank(message = NOT_BLANK)
+    @Pattern(regexp = MOBILE_PATTERN,message = MOBILE_INVALID)
     private String mobileNo;
     @NotNull(message = NOT_NULL)
     private Long stateId;
@@ -35,7 +39,9 @@ public class CustomerOnBoardRequest {
     private Long areaId;
     @NotNull(message = NOT_NULL)
     @NotBlank(message = NOT_BLANK)
+    @Size(max = 255,message = TOO_LONG)
     private String addressLine;
+    @Size(max = 255,message = TOO_LONG)
     private String landMark;
 
 }

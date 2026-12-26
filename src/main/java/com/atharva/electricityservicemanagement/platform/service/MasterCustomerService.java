@@ -1,59 +1,75 @@
 package com.atharva.electricityservicemanagement.platform.service;
 
 import com.atharva.electricityservicemanagement.common.config.TenantContext;
+import com.atharva.electricityservicemanagement.common.config.TenantSchemaResolver;
 import com.atharva.electricityservicemanagement.common.dto.response.PageResponse;
-import com.atharva.electricityservicemanagement.common.exception.NotFoundException;
+import com.atharva.electricityservicemanagement.common.dto.response.SingleResponse;
+import com.atharva.electricityservicemanagement.common.exception.AuthorizationException;
 import com.atharva.electricityservicemanagement.helper.CustomerHelper;
 import com.atharva.electricityservicemanagement.platform.dto.response.CustomerMeterBillResponse;
 import com.atharva.electricityservicemanagement.platform.dto.response.CustomerMeterResponse;
-import com.atharva.electricityservicemanagement.platform.dto.response.ErrorResponse;
 import com.atharva.electricityservicemanagement.platform.entity.PlatformUsers;
-import com.atharva.electricityservicemanagement.platform.entity.Tenant;
-import com.atharva.electricityservicemanagement.platform.repository.PlatformUserRepository;
-import com.atharva.electricityservicemanagement.platform.repository.TenantRepository;
+import com.atharva.electricityservicemanagement.platform.repository.MasterCustomerRepository;
+import com.atharva.electricityservicemanagement.tenant.dto.request.BillFilter;
+import com.atharva.electricityservicemanagement.tenant.dto.request.ComplaintRequest;
+import com.atharva.electricityservicemanagement.tenant.dto.response.ComplaintResponse;
+import com.atharva.electricityservicemanagement.tenant.dto.response.CustomerDetailsResponse;
+import com.atharva.electricityservicemanagement.tenant.enums.ComplaintStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import static com.atharva.electricityservicemanagement.platform.constants.AuthConstants.ACCESS_DENIED;
 
-import static com.atharva.electricityservicemanagement.common.constants.ValidationConstants.NOT_FOUND;
-import static com.atharva.electricityservicemanagement.platform.constants.AuthConstants.USER_NOT_FOUND;
-import static com.atharva.electricityservicemanagement.platform.constants.TenantConstants.TENANT;
+
 
 @Service
 @RequiredArgsConstructor
 public class MasterCustomerService {
-    private final TenantRepository tenantRepository;
-    private final PlatformUserRepository platformUserRepository;
+    private final TenantSchemaResolver tenantSchemaResolver;
+    private final MasterCustomerRepository masterCustomerRepository;
     private final CustomerHelper customerHelper;
-    public PageResponse<CustomerMeterResponse> getProviderCustomerMeters(String tenantId, String username, int page, int size, String name, String sortDirection) {
-        Tenant tenant=tenantRepository.findById(tenantId)
-                .orElseThrow(()->new NotFoundException(TENANT+NOT_FOUND));
 
-        PlatformUsers customerUser=platformUserRepository.findByUsername(username)
-                .orElseThrow(()->new NotFoundException(USER_NOT_FOUND));
-        switchTenant(tenant);
-
-        return customerHelper.getProviderCustomerMeters(username,page,size,name,sortDirection);
-
+    public PageResponse<CustomerMeterResponse> getProviderCustomerMeters(String tenantId, PlatformUsers customer, int page, int size, String name, String sortDirection) {
+        switchToCustomerTenant(tenantId,customer);
+        return customerHelper.getProviderCustomerMeters(customer.getUsername(),page,size,name,sortDirection);
     }
 
-    private void switchTenant(Tenant tenant){
-        TenantContext.setCurrentTenant(tenant.getId());
-        TenantContext.setCurrentSchema(tenant.getSchemaName());
-
+    public PageResponse<CustomerMeterBillResponse> getProviderCustomerMeterBills(String tenantId, PlatformUsers customer, BillFilter filter, int page, int size, String name, String sortDirection) {
+        switchToCustomerTenant(tenantId,customer);
+        return customerHelper.getProviderCustomerMeterBills(customer.getUsername(),filter,page,size,name,sortDirection);
     }
 
-    public PageResponse<CustomerMeterBillResponse> getProviderCustomerMeterBills(String tenantId, String username, int page, int size, String name, String sortDirection) {
+    public CustomerMeterBillResponse getBill(String tenantId, PlatformUsers customer, Long billId) {
+        switchToCustomerTenant(tenantId,customer);
+        return customerHelper.getBill(customer.getUsername(),billId);
+    }
 
-        Tenant tenant=tenantRepository.findById(tenantId)
-                .orElseThrow(()->new NotFoundException(TENANT+NOT_FOUND));
+    public CustomerDetailsResponse getOwnDetails(String tenantId, PlatformUsers customer) {
+        switchToCustomerTenant(tenantId,customer);
+        return customerHelper.getOwnDetails(customer.getUsername());
+    }
 
-        PlatformUsers customerUser=platformUserRepository.findByUsername(username)
-                .orElseThrow(()->new NotFoundException(USER_NOT_FOUND));
-        switchTenant(tenant);
+    public SingleResponse createComplaint(String tenantId, PlatformUsers customer, ComplaintRequest complaintRequest) {
+        switchToCustomerTenant(tenantId,customer);
+        return customerHelper.createComplaint(customer.getUsername(),complaintRequest);
+    }
 
-        return customerHelper.getProviderCustomerMeterBills(username,page,size,name,sortDirection);
+    public PageResponse<ComplaintResponse> getComplaints(String tenantId, PlatformUsers customer, ComplaintStatus status, int page, int size, String name, String sortDirection) {
+        switchToCustomerTenant(tenantId,customer);
+        return customerHelper.getComplaints(customer.getUsername(),status,page,size,name,sortDirection);
+    }
 
+    public ComplaintResponse getComplaint(String tenantId, PlatformUsers customer, Long complaintId) {
+        switchToCustomerTenant(tenantId,customer);
+        return customerHelper.getComplaint(customer.getUsername(),complaintId);
+    }
+
+    //the tenant id comes from the client, so check that this customer really belongs to that tenant
+    private void switchToCustomerTenant(String tenantId,PlatformUsers customer){
+        if(!masterCustomerRepository.existsByCustomer_IdAndTenant_Id(customer.getId(),tenantId)){
+            throw new AuthorizationException(ACCESS_DENIED);
+        }
+        TenantContext.setCurrentSchema(tenantSchemaResolver.getTenantSchema(tenantId));
+        TenantContext.setCurrentTenant(tenantId);
     }
 }

@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface MasterCustomerRepository extends JpaRepository<MasterCustomer,Long> {
+
+    boolean existsByCustomer_IdAndTenant_Id(Long customerId, String tenantId);
 }

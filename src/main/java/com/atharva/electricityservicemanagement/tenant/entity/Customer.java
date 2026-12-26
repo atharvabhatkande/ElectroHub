@@ -31,7 +31,7 @@ public class Customer {
     @Column(name = "is_active")
     private Boolean isActive;
 
-    @OneToMany(mappedBy = "customer",fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "customer",fetch = FetchType.LAZY)
     private List<CustomerAddress> customerAddressList=new ArrayList<>();
 
 }

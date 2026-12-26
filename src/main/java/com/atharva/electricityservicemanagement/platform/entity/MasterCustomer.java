@@ -23,4 +23,8 @@ public class MasterCustomer {
     @JoinColumn(name = "tenant_id")
     private Tenant tenant;
 
+    //id of the platform user who added the customer, empty for customers added before this was stored
+    @Column(name = "added_by")
+    private Long addedBy;
+
 }
