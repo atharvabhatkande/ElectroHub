@@ -3,6 +3,7 @@ package com.atharva.electricityservicemanagement.tenant.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+//a call centre of the provider, for one state
 @Entity
 @Getter
 @Setter

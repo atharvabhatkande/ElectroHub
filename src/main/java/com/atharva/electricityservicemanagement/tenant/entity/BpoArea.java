@@ -19,6 +19,11 @@ public class BpoArea {
     @JoinColumn(name = "bpo_id")
     private BPO bpo;
 
+    //this staff member handles the complaints of this area
+    @ManyToOne
+    @JoinColumn(name = "staff_id")
+    private TenantUsers staff;
+
     @ManyToOne
     @JoinColumn(name = "area_id")
     private TenantArea tenantArea;

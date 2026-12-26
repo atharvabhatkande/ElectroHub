@@ -1,6 +1,8 @@
 package com.atharva.electricityservicemanagement.tenant.entity;
 
+import com.atharva.electricityservicemanagement.platform.entity.PlatformUsers;
 import com.atharva.electricityservicemanagement.tenant.enums.ComplaintStatus;
+import com.atharva.electricityservicemanagement.tenant.enums.RoleType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -32,20 +34,22 @@ public class Complaint {
 
     @ManyToOne
     @JoinColumn(name = "personnel_id")
-    private TenantUsers personnel;
+    private TenantUsers personnel; //the staff member who handled the complaint last
 
-    @Column(name = "technician_id")
-    private Long technicianId;
+    //the technician who works on it now, a platform user. Earlier ones are in ComplaintAssignment
+    @ManyToOne
+    @JoinColumn(name = "technician_id")
+    private PlatformUsers technician;
+    //the level that must solve the complaint: PERSONNEL, MANAGER or HIGHER_MANAGER
+    @Enumerated(EnumType.STRING)
+    @Column(name = "handler_role")
+    private RoleType handlerRole;
+    @Column(name = "resolution_note")
+    private String resolutionNote;
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
 
     @Column(name = "resolved_at")
     private LocalDateTime resolvedAt;
-
-    @ManyToOne
-    @JoinColumn(name = "bpo_id")
-    private BPO bpo;
-
-
 }
