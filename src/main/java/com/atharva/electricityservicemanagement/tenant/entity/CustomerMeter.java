@@ -38,4 +38,8 @@ public class CustomerMeter {
     @Enumerated(EnumType.STRING)
     @Column(name = "meter_status")
     private CustomerMeterStatus customerMeterStatus;
+
+    //the number on the meter when it was installed. Null for meters installed before tenant migration V10
+    @Column(name = "initial_reading")
+    private Long initialReading;
 }

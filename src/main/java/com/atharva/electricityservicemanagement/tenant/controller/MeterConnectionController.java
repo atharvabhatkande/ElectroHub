@@ -25,8 +25,8 @@ public class MeterConnectionController {
     }
 
     @GetMapping("/customer/{customerId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<MeterInstallationResponse>>>getMeterConnectionOfCustomer(@PathVariable Long customerId,@PathVariable int pageNo){
-        ApplicationResponse<List<MeterInstallationResponse>>applicationResponse=new ApplicationResponse<>(meterConnectionService.getMeterConnectionOfCustomer(customerId,pageNo));
+    public ResponseEntity<ApplicationResponse<List<MeterInstallationResponse>>>getMeterConnectionOfCustomer(@PathVariable Long customerId,@PathVariable int pageNo,@RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<List<MeterInstallationResponse>>applicationResponse=new ApplicationResponse<>(meterConnectionService.getMeterConnectionOfCustomer(customerId,pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 

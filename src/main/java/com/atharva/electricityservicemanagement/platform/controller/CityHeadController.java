@@ -1,21 +1,20 @@
 package com.atharva.electricityservicemanagement.platform.controller;
 
-import ch.qos.logback.classic.PatternLayout;
 import com.atharva.electricityservicemanagement.common.dto.response.PageResponse;
 import com.atharva.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.atharva.electricityservicemanagement.platform.dto.response.*;
-import com.atharva.electricityservicemanagement.platform.entity.CustomerMeterConnectionRequest;
+import com.atharva.electricityservicemanagement.platform.dto.response.ConnectionRequestResponse;
 import com.atharva.electricityservicemanagement.platform.entity.PlatformUsers;
 import com.atharva.electricityservicemanagement.platform.service.CityHeadService;
 import com.atharva.electricityservicemanagement.platform.service.CustomerMeterConnectionRequestService;
+import com.atharva.electricityservicemanagement.tenant.enums.MeterConnectionStatus;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -26,7 +25,7 @@ public class CityHeadController {
 
     @GetMapping
     public ResponseEntity<ApplicationResponse<PageResponse<CustomerMeterConnectionResponse>>>getCustomerMeterConnections(
-            @RequestParam String connectionStatus ,
+            @RequestParam MeterConnectionStatus connectionStatus ,
             @RequestParam String username,
             @RequestParam Long areaId,
             @RequestParam String tenantId,
@@ -45,7 +44,7 @@ public class CityHeadController {
 
     @GetMapping("/all")
     public ResponseEntity<ApplicationResponse<PageResponse<AllCustomerMeterConnectionResponse>>>getAllCustomerMeterConnections(
-            @RequestParam String connectionStatus,
+            @RequestParam MeterConnectionStatus connectionStatus,
             @RequestParam String cityName,
             @RequestParam String tenantId,
             @RequestParam int pageNo,
@@ -63,7 +62,7 @@ public class CityHeadController {
 
     @GetMapping("/area")
     public ResponseEntity<ApplicationResponse<PageResponse<CustomerMeterConnectionResponseForArea>>>getAllCustomerMeterConnectionsOfArea(
-            @RequestParam String connectionStatus,
+            @RequestParam MeterConnectionStatus connectionStatus,
             @RequestParam String areaName,
             @RequestParam String tenantId,
             @RequestParam int pageNo,
@@ -87,9 +86,22 @@ public class CityHeadController {
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
     }
 
+    @Operation(summary = "Send another technician",description = "Only until the meter is installed")
+    @PatchMapping("/assign/technician")
+    public ResponseEntity<ApplicationResponse<SingleResponse>> reassignTechnician(@Valid @RequestBody CustomerMeterConnectionRequestDto customerMeterConnectionRequestDto,@AuthenticationPrincipal PlatformUsers cityHead){
+        return ResponseEntity.ok(new ApplicationResponse<>(customerMeterConnectionRequestService.reassignTechnician(customerMeterConnectionRequestDto,cityHead)));
+    }
 
-
-
-
-
+    @Operation(summary = "The installations this head assigned, with technician and status")
+    @GetMapping("/assigned")
+    public ResponseEntity<ApplicationResponse<PageResponse<ConnectionRequestResponse>>> getAssignedRequests(
+            @AuthenticationPrincipal PlatformUsers cityHead,
+            @RequestParam String tenantId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(defaultValue = "id") String name,
+            @RequestParam(defaultValue = "desc") String sortDirection
+    ){
+        return ResponseEntity.ok(new ApplicationResponse<>(customerMeterConnectionRequestService.getAssignedRequests(tenantId,page,size,name,sortDirection,cityHead)));
+    }
 }

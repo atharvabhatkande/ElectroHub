@@ -4,8 +4,8 @@ import com.atharva.electricityservicemanagement.common.dto.response.PageResponse
 import com.atharva.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.atharva.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.atharva.electricityservicemanagement.common.exception.NotFoundException;
+import com.atharva.electricityservicemanagement.common.util.PageRequests;
 import com.atharva.electricityservicemanagement.platform.dto.response.CrmMeterDetailsResponse;
-import com.atharva.electricityservicemanagement.platform.dto.response.ErrorResponse;
 import com.atharva.electricityservicemanagement.tenant.dto.request.MeterTypeRequest;
 import com.atharva.electricityservicemanagement.tenant.dto.request.MeterUpdateRequest;
 import com.atharva.electricityservicemanagement.tenant.dto.response.MeterTypeResponse;
@@ -14,9 +14,7 @@ import com.atharva.electricityservicemanagement.tenant.mappers.MeterTypeMapper;
 import com.atharva.electricityservicemanagement.tenant.repository.MeterTypeRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -42,12 +40,17 @@ public class MeterTypeService {
         MeterType newMeterType=MeterType.builder()
                 .name(meterTypeRequest.getMeterName())
                 .description(meterTypeRequest.getDescription())
+                .ratePerUnit(meterTypeRequest.getRatePerUnit())
+                .fixedCharge(meterTypeRequest.getFixedCharge())
+                .photosRequired(Objects.requireNonNullElse(meterTypeRequest.getPhotosRequired(),0))
+                .photosInterval(Objects.requireNonNullElse(meterTypeRequest.getPhotosInterval(),0))
                 .build();
 
         meterTypeRepository.save(newMeterType);
 
         return SingleResponse.builder()
                 .message(METER_TYPE_CREATED)
+                .id(newMeterType.getId())
                 .build();
 
     }
@@ -62,6 +65,19 @@ public class MeterTypeService {
         }
         if(!Objects.isNull(meterUpdateRequest.getDescription())){
             meterType.setDescription(meterUpdateRequest.getDescription());
+        }
+        //existing bills have their own copy of the rate and the fixed charge, so they do not change
+        if(!Objects.isNull(meterUpdateRequest.getRatePerUnit())){
+            meterType.setRatePerUnit(meterUpdateRequest.getRatePerUnit());
+        }
+        if(!Objects.isNull(meterUpdateRequest.getFixedCharge())){
+            meterType.setFixedCharge(meterUpdateRequest.getFixedCharge());
+        }
+        if(!Objects.isNull(meterUpdateRequest.getPhotosRequired())){
+            meterType.setPhotosRequired(meterUpdateRequest.getPhotosRequired());
+        }
+        if(!Objects.isNull(meterUpdateRequest.getPhotosInterval())){
+            meterType.setPhotosInterval(meterUpdateRequest.getPhotosInterval());
         }
         meterTypeRepository.save(meterType);
         return SingleResponse.builder()
@@ -78,8 +94,8 @@ public class MeterTypeService {
 
     }
 
-    public List<MeterTypeResponse> getAllMeterType(int pageNo) {
-        Pageable pageable= PageRequest.of(pageNo,5);
+    public List<MeterTypeResponse> getAllMeterType(int pageNo,int size) {
+        Pageable pageable=PageRequests.of(pageNo,size);
         return meterTypeRepository.findAll(pageable)
                 .stream()
                 .map(meterTypeMapper::meterTypeResponse)
@@ -87,10 +103,7 @@ public class MeterTypeService {
     }
 
     public PageResponse<CrmMeterDetailsResponse> getMeterDetailsForCrm(int page,int size,String name,String sortDirection) {
-        Sort sort =  sortDirection.equalsIgnoreCase("asc")
-                ?Sort.by(name).ascending()
-                : Sort.by(name).descending();
-        Pageable pageable= PageRequest.of(page,size,sort);
+        Pageable pageable=PageRequests.of(page,size,name,sortDirection);
 
         Page<MeterType> meterTypeList=meterTypeRepository.findAll(pageable);
 

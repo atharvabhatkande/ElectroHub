@@ -6,6 +6,7 @@ import com.atharva.electricityservicemanagement.tenant.dto.request.MeterTypeRequ
 import com.atharva.electricityservicemanagement.tenant.dto.request.MeterUpdateRequest;
 import com.atharva.electricityservicemanagement.tenant.dto.response.MeterTypeResponse;
 import com.atharva.electricityservicemanagement.tenant.service.MeterTypeService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -21,13 +22,13 @@ public class MeterTypeController {
     private final MeterTypeService meterTypeService;
 
     @PostMapping
-    public ResponseEntity<ApplicationResponse<SingleResponse>>addMeterType(@RequestBody MeterTypeRequest meterTypeRequest){
+    public ResponseEntity<ApplicationResponse<SingleResponse>>addMeterType(@Valid @RequestBody MeterTypeRequest meterTypeRequest){
         ApplicationResponse<SingleResponse>applicationResponse=new ApplicationResponse<>(meterTypeService.addMeterType(meterTypeRequest));
         return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
     }
 
     @PatchMapping
-    public ResponseEntity<ApplicationResponse<SingleResponse>>updateMeterType(@RequestBody MeterUpdateRequest meterUpdateRequest){
+    public ResponseEntity<ApplicationResponse<SingleResponse>>updateMeterType(@Valid @RequestBody MeterUpdateRequest meterUpdateRequest){
         ApplicationResponse<SingleResponse>applicationResponse=new ApplicationResponse<>(meterTypeService.updateMeterType(meterUpdateRequest));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
@@ -38,8 +39,8 @@ public class MeterTypeController {
     }
 
     @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<MeterTypeResponse>>>getAllMeterType(@PathVariable int pageNo){
-        ApplicationResponse<List<MeterTypeResponse>>applicationResponse=new ApplicationResponse<>(meterTypeService.getAllMeterType(pageNo));
+    public ResponseEntity<ApplicationResponse<List<MeterTypeResponse>>>getAllMeterType(@PathVariable int pageNo,@RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<List<MeterTypeResponse>>applicationResponse=new ApplicationResponse<>(meterTypeService.getAllMeterType(pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 

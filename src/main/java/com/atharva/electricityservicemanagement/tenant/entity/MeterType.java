@@ -3,6 +3,8 @@ package com.atharva.electricityservicemanagement.tenant.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
+
 @Entity
 @Getter
 @Setter
@@ -22,10 +24,10 @@ public class MeterType {
     private String description;
 
     @Column(name = "rate_per_unit")
-    private double ratePerUnit;
+    private BigDecimal ratePerUnit;
 
     @Column(name = "fixed_charge")
-    private double fixedCharge;
+    private BigDecimal fixedCharge;
 
     @Column(name = "photos_required")
     private int photosRequired;

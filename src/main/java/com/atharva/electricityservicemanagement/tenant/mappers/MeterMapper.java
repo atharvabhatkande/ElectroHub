@@ -4,7 +4,6 @@ import com.atharva.electricityservicemanagement.platform.dto.response.*;
 import com.atharva.electricityservicemanagement.tenant.dto.response.CustomerAddressResponse;
 import com.atharva.electricityservicemanagement.tenant.dto.response.CustomerResponse;
 import com.atharva.electricityservicemanagement.tenant.dto.response.MeterInstallationResponse;
-import com.atharva.electricityservicemanagement.tenant.dto.response.MeterTypeResponse;
 import com.atharva.electricityservicemanagement.tenant.entity.Customer;
 import com.atharva.electricityservicemanagement.tenant.entity.CustomerMeterConnection;
 import org.springframework.stereotype.Component;
@@ -13,19 +12,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import lombok.RequiredArgsConstructor;
+
 @Component
+@RequiredArgsConstructor
 public class MeterMapper {
+    private final MeterTypeMapper meterTypeMapper;
     public MeterInstallationResponse meterInstallationResponse(CustomerMeterConnection customerMeterConnection){
 
         return MeterInstallationResponse.builder()
+                .connectionId(customerMeterConnection.getId())
                 .customerResponse(CustomerResponse.builder()
                         .customerId(customerMeterConnection.getCustomer().getId())
+                        .customerName(customerMeterConnection.getCustomer().getName())
                         .customerEmail(customerMeterConnection.getCustomer().getUsername())
+                        .mobileNo(customerMeterConnection.getCustomer().getMobileNo())
+                        .active(!Boolean.FALSE.equals(customerMeterConnection.getCustomer().getIsActive()))
                         .build())
-                .meterTypeResponse(MeterTypeResponse.builder()
-                        .meterTypeName(customerMeterConnection.getMeterType().getName())
-                        .description(customerMeterConnection.getMeterType().getDescription())
-                        .build())
+                .meterTypeResponse(meterTypeMapper.meterTypeResponse(customerMeterConnection.getMeterType()))
                 .connectionStatus(customerMeterConnection.getConnectionStatus())
                 .customerAddressResponse(CustomerAddressResponse.builder()
                         .state(customerMeterConnection.getCustomerAddress().getTenantState().getName())

@@ -14,6 +14,10 @@ public class MeterTypeMapper {
                 .meterTypeId(meterType.getId())
                 .meterTypeName(meterType.getName())
                 .description(meterType.getDescription())
+                .ratePerUnit(meterType.getRatePerUnit())
+                .fixedCharge(meterType.getFixedCharge())
+                .photosRequired(meterType.getPhotosRequired())
+                .photosInterval(meterType.getPhotosInterval())
                 .build();
     }
 
