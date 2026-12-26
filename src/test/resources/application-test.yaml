@@ -1,0 +1,17 @@
+# Values used only by the automated tests. The database URL is set in IntegrationTest.
+spring:
+  mail:
+    username: test@example.com
+    password: not-used
+  jpa:
+    show-sql: false
+
+jwt:
+  secret: only-for-tests-0123456789-0123456789-0123456789
+
+app:
+  photos:
+    directory: target/test-photos
+  admin:
+    email: ""
+    password: ""

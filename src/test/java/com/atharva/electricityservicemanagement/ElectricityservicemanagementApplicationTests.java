@@ -1,10 +1,8 @@
 package com.atharva.electricityservicemanagement;
 
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class ElectricityservicemanagementApplicationTests {
+class ElectricityservicemanagementApplicationTests extends IntegrationTest {
 
 	@Test
 	void contextLoads() {
