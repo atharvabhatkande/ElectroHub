@@ -3,21 +3,18 @@ package com.atharva.electricityservicemanagement.tenant.service;
 import com.atharva.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.atharva.electricityservicemanagement.common.exception.AlreadyExistException;
 import com.atharva.electricityservicemanagement.common.exception.NotFoundException;
-import com.atharva.electricityservicemanagement.platform.dto.response.ErrorResponse;
+import com.atharva.electricityservicemanagement.common.util.PageRequests;
 import com.atharva.electricityservicemanagement.tenant.dto.request.TenantStateRequest;
 import com.atharva.electricityservicemanagement.tenant.dto.response.TenantStateResponse;
 import com.atharva.electricityservicemanagement.tenant.entity.TenantState;
 import com.atharva.electricityservicemanagement.tenant.mappers.TenantGeographyMapper;
 import com.atharva.electricityservicemanagement.tenant.repository.TenantStateRepository;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Objects;
 
 import static com.atharva.electricityservicemanagement.tenant.constants.TenantConstants.*;
 
@@ -29,20 +26,20 @@ public class TenantStateService {
     private final TenantGeographyMapper tenantGeographyMapper;
 
     public SingleResponse addState(TenantStateRequest stateRequest) {
-        TenantState tenantState=tenantStateRepository.findByName(stateRequest.getStateName()).orElse(null);
 
-        if(!Objects.isNull(tenantState)){
+        if(tenantStateRepository.existsByNameIgnoreCase(stateRequest.getStateName().trim())){
             throw new AlreadyExistException(TENANT_STATE+ALREADY_EXIST);
         }
 
         TenantState newTenantState=TenantState.builder()
-                .name(stateRequest.getStateName())
+                .name(stateRequest.getStateName().trim())
                 .build();
 
         tenantStateRepository.save(newTenantState);
 
         return SingleResponse.builder()
                 .message(TENANT_STATE_CREATED)
+                .id(newTenantState.getId())
                 .build();
 
     }
@@ -56,8 +53,8 @@ public class TenantStateService {
     }
 
 
-    public List<TenantStateResponse> getAllStates(int pageNo) {
-        Pageable pageable= PageRequest.of(pageNo,5);
+    public List<TenantStateResponse> getAllStates(int pageNo,int size) {
+        Pageable pageable=PageRequests.of(pageNo,size);
         Page<TenantState> tenantStateList=tenantStateRepository.findAll(pageable);
 
         return tenantStateList

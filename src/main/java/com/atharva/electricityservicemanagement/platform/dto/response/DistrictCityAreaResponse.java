@@ -10,6 +10,7 @@ import java.util.List;
 @NoArgsConstructor
 @Builder
 public class DistrictCityAreaResponse {
+    private Long districtId;
     private String districtName;
     private List<CityAreaResponse>cities;
 }

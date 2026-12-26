@@ -10,9 +10,13 @@ import lombok.*;
 @Builder
 public class ServiceAreaResponse {
 
+    private Long serviceAreaId;
+    private Long areaId;
     private String areaName;
 
-    private String technicianEmail;
+    private Long employeeId;
+    //the email of the technician or biller
+    private String employeeEmail;
 
     private ServiceType serviceType;
 

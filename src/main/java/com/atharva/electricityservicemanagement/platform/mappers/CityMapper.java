@@ -7,9 +7,9 @@ import com.atharva.electricityservicemanagement.platform.entity.State;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 
@@ -44,64 +44,34 @@ public class CityMapper {
   }
 
 
-  public StateDistrictCityResponse stateDistrictCityResponse(State state,List<District>districtList,List<City>cityList){
-        List<DistrictCityResponseItem>districtCityResponseItems=districtList
-                .stream()
-                .map(district -> districtCityResponseItem(district,cityList
-                        .stream()
-                        .filter(city -> Objects.equals(city.getDistrict().getId(),district.getId()))
-                        .toList()))
-                .toList();
-
-        return StateDistrictCityResponse.builder()
-                .stateId(state.getId())
-                .stateName(state.getName())
-                .districtCityResponse(districtCityResponseItems)
-                .build();
+  //the state is a parameter, because an empty list cannot tell which state it belongs to
+  public StateDistrictCityResponse stateDistrictCityResponse(State state,List<City>cities){
+      Map<Long,List<City>>districtCities=cities.stream()
+              .collect(Collectors.groupingBy(city -> city.getDistrict().getId(),LinkedHashMap::new,Collectors.toList()));
+      List<DistrictCityResponseItem>districts=districtCities.values().stream()
+              .map(citiesOfDistrict -> districtCityResponseItem(citiesOfDistrict.getFirst().getDistrict(),citiesOfDistrict))
+              .toList();
+      return StateDistrictCityResponse.builder()
+              .stateId(state.getId())
+              .stateName(state.getName())
+              .districtCityResponse(districts)
+              .build();
   }
 
-  public DistrictCityResponseItem districtCityResponseItem(District district ,List<City>cities){
-      List<CityResponseItem>cityResponseItems=cities.stream().map(this::cityResponseItem).toList();
+  public DistrictCityResponseItem districtCityResponseItem(District district,List<City>cities){
       return DistrictCityResponseItem.builder()
               .districtId(district.getId())
               .districtName(district.getName())
               .districtHeadEmail(district.getDistrictHead().getUsername())
-              .cityResponse(cityResponseItems)
+              .cityResponse(cities.stream().map(this::cityResponseItem).toList())
               .build();
   }
 
-
-
   public List<StateDistrictCityResponse>stateDistrictCityResponseList(List<City>cities){
-    Map<Long,List<City>>stateMap=cities.stream().collect(Collectors.groupingBy(city -> city.getDistrict().getState().getId()));
-    return stateMap.values().stream().map(this::stateDistrictCityResponse).toList();
+      Map<Long,List<City>>stateCities=cities.stream()
+              .collect(Collectors.groupingBy(city -> city.getDistrict().getState().getId(),LinkedHashMap::new,Collectors.toList()));
+      return stateCities.values().stream()
+              .map(citiesOfState -> stateDistrictCityResponse(citiesOfState.getFirst().getDistrict().getState(),citiesOfState))
+              .toList();
   }
-
-
-    public StateDistrictCityResponse stateDistrictCityResponse(List<City>stateCity){
-       State state=stateCity.getFirst().getDistrict().getState();
-
-       Map<Long,List<City>>districtMap=stateCity.stream().collect(Collectors.groupingBy(city -> city.getDistrict().getId()));
-        List<DistrictCityResponseItem>districtCityResponseItems=districtMap.values()
-                .stream()
-                .map(this::districtCityResponseItem)
-                .toList();
-       return StateDistrictCityResponse.builder()
-               .stateId(state.getId())
-               .stateName(state.getName())
-               .districtCityResponse(districtCityResponseItems)
-               .build();
-    }
-
-    public DistrictCityResponseItem districtCityResponseItem(List<City>districtCities){
-       District district=districtCities.getFirst().getDistrict();
-        List<CityResponseItem>cityResponseItems=districtCities.stream().map(this::cityResponseItem).toList();
-        return DistrictCityResponseItem.builder()
-                .districtId(district.getId())
-                .districtName(district.getName())
-                .districtHeadEmail(district.getDistrictHead().getUsername())
-                .cityResponse(cityResponseItems)
-                .build();
-    }
-
 }

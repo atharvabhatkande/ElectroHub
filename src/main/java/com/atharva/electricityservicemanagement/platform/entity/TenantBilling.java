@@ -4,6 +4,7 @@ import com.atharva.electricityservicemanagement.platform.enums.BillingStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
@@ -18,7 +19,7 @@ public class TenantBilling {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @Column(name = "amount")
-    private Double amount;
+    private BigDecimal amount;
     @Column(name = "due_date")
     private LocalDateTime dueDate;
 

@@ -12,4 +12,5 @@ public class TenantAreaResponse {
     private Long areaId;
 
     private String areaName;
+    private String pincode;
 }

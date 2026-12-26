@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
 public class TenantGeographyMapper {
 
     public TenantStateResponse tenantStateResponse(TenantState tenantState){
-        return TenantStateResponse.builder().stateName(tenantState.getName()).build();
+        return TenantStateResponse.builder().stateId(tenantState.getId()).stateName(tenantState.getName()).build();
     }
 
     public TenantDistrictResponse tenantDistrictResponse(TenantDistrict tenantDistrict){
@@ -25,8 +25,7 @@ public class TenantGeographyMapper {
                 .build();
     }
 
-    public TenantStateDistrictResponse tenantStateDistrictResponse(List<TenantDistrict>districts){
-        TenantState tenantState=districts.getFirst().getState();
+    public TenantStateDistrictResponse tenantStateDistrictResponse(TenantState tenantState,List<TenantDistrict>districts){
         List<TenantDistrictResponse>tenantDistrictResponses=districts.stream().map(this::tenantDistrictResponse).toList();
         return TenantStateDistrictResponse.builder()
                 .stateId(tenantState.getId())
@@ -39,7 +38,7 @@ public class TenantGeographyMapper {
 
         Map<Long,List<TenantDistrict>>stateDistricts=tenantDistrictList.stream().collect(Collectors.groupingBy(tenantDistrict -> tenantDistrict.getState().getId()));
 
-        return stateDistricts.values().stream().map(this::tenantStateDistrictResponse).toList();
+        return stateDistricts.values().stream().map(districts->tenantStateDistrictResponse(districts.getFirst().getState(),districts)).toList();
 
     }
 
@@ -50,8 +49,7 @@ public class TenantGeographyMapper {
                 .build();
     }
 
-    public TenantDistrictCityResponse tenantDistrictCityResponse(List<TenantCity>tenantCityList){
-        TenantDistrict tenantDistrict=tenantCityList.getFirst().getDistrict();
+    public TenantDistrictCityResponse tenantDistrictCityResponse(TenantDistrict tenantDistrict,List<TenantCity>tenantCityList){
         List<TenantCityResponse>tenantCityResponses=tenantCityList.stream().map(this::tenantCityResponse).toList();
         return TenantDistrictCityResponse.builder()
                 .districtId(tenantDistrict.getId())
@@ -60,11 +58,10 @@ public class TenantGeographyMapper {
                 .build();
     }
 
-    public TenantStateDistrictCityResponse tenantStateDistrictCityResponse(List<TenantCity>tenantCityList){
+    public TenantStateDistrictCityResponse tenantStateDistrictCityResponse(TenantState tenantState,List<TenantCity>tenantCityList){
 
-        TenantState tenantState=tenantCityList.getFirst().getDistrict().getState();
         Map<Long,List<TenantCity>>districtCities=tenantCityList.stream().collect(Collectors.groupingBy(tenantCity -> tenantCity.getDistrict().getId()));
-        List<TenantDistrictCityResponse>tenantDistrictCityResponses=districtCities.values().stream().map(this::tenantDistrictCityResponse).toList();
+        List<TenantDistrictCityResponse>tenantDistrictCityResponses=districtCities.values().stream().map(cities->tenantDistrictCityResponse(cities.getFirst().getDistrict(),cities)).toList();
         return TenantStateDistrictCityResponse.builder()
                 .stateId(tenantState.getId())
                 .stateName(tenantState.getName())
@@ -76,7 +73,7 @@ public class TenantGeographyMapper {
 
         Map<Long,List<TenantCity>>statesCities=tenantCities.stream().collect(Collectors.groupingBy(tenantCity -> tenantCity.getDistrict().getState().getId()));
 
-        return statesCities.values().stream().map(this::tenantStateDistrictCityResponse).toList();
+        return statesCities.values().stream().map(cities->tenantStateDistrictCityResponse(cities.getFirst().getDistrict().getState(),cities)).toList();
     }
 
 
@@ -85,11 +82,11 @@ public class TenantGeographyMapper {
         return TenantAreaResponse.builder()
                 .areaId(tenantArea.getId())
                 .areaName(tenantArea.getName())
+                .pincode(tenantArea.getPincode())
                 .build();
     }
 
-    public TenantCityAreaResponse tenantCityAreaResponse(List<TenantArea>tenantAreas){
-        TenantCity tenantCity=tenantAreas.getFirst().getCity();
+    public TenantCityAreaResponse tenantCityAreaResponse(TenantCity tenantCity,List<TenantArea>tenantAreas){
         List<TenantAreaResponse>tenantAreaResponses=tenantAreas.stream().map(this::tenantAreaResponse).toList();
         return TenantCityAreaResponse.builder()
                 .cityId(tenantCity.getId())
@@ -98,10 +95,9 @@ public class TenantGeographyMapper {
                 .build();
     }
     
-    public TenantDistrictCityAreaResponse tenantDistrictCityAreaResponse(List<TenantArea>tenantAreas){
-        TenantDistrict tenantDistrict=tenantAreas.getFirst().getCity().getDistrict();
+    public TenantDistrictCityAreaResponse tenantDistrictCityAreaResponse(TenantDistrict tenantDistrict,List<TenantArea>tenantAreas){
         Map<Long,List<TenantArea>>districtAreas=tenantAreas.stream().collect(Collectors.groupingBy(tenantArea -> tenantArea.getCity().getId()));
-        List<TenantCityAreaResponse>tenantCityAreaResponseList=districtAreas.values().stream().map(this::tenantCityAreaResponse).toList();
+        List<TenantCityAreaResponse>tenantCityAreaResponseList=districtAreas.values().stream().map(areas->tenantCityAreaResponse(areas.getFirst().getCity(),areas)).toList();
         return TenantDistrictCityAreaResponse.builder()
                 .districtId(tenantDistrict.getId())
                 .districtName(tenantDistrict.getName())
@@ -109,10 +105,9 @@ public class TenantGeographyMapper {
                 .build();
     }
 
-    public TenantStateDistrictCityAreaResponse tenantStateDistrictCityAreaResponse(List<TenantArea>tenantAreas){
-        TenantState tenantState=tenantAreas.getFirst().getCity().getDistrict().getState();
+    public TenantStateDistrictCityAreaResponse tenantStateDistrictCityAreaResponse(TenantState tenantState,List<TenantArea>tenantAreas){
         Map<Long,List<TenantArea>>stateTenantAreas=tenantAreas.stream().collect(Collectors.groupingBy(tenantArea ->tenantArea.getCity().getDistrict().getId()));
-        List<TenantDistrictCityAreaResponse>tenantDistrictCityAreaResponseList=stateTenantAreas.values().stream().map(this::tenantDistrictCityAreaResponse).toList();
+        List<TenantDistrictCityAreaResponse>tenantDistrictCityAreaResponseList=stateTenantAreas.values().stream().map(areas->tenantDistrictCityAreaResponse(areas.getFirst().getCity().getDistrict(),areas)).toList();
         return TenantStateDistrictCityAreaResponse.builder()
                 .stateId(tenantState.getId())
                 .stateName(tenantState.getName())
@@ -123,8 +118,24 @@ public class TenantGeographyMapper {
     public List<TenantStateDistrictCityAreaResponse>tenantStateDistrictCityAreaResponseList(List<TenantArea>tenantAreas){
         Map<Long,List<TenantArea>>stateAreas=tenantAreas.stream().collect(Collectors.groupingBy(tenantArea -> tenantArea.getCity().getDistrict().getState().getId()));
 
-        return stateAreas.values().stream().map(this::tenantStateDistrictCityAreaResponse).toList();
+        return stateAreas.values().stream().map(areas->tenantStateDistrictCityAreaResponse(areas.getFirst().getCity().getDistrict().getState(),areas)).toList();
     }
 
-
+    //one flat row with all ids, so a CRM agent can pick a location for a customer
+    public TenantLocationResponse tenantLocationResponse(TenantArea tenantArea){
+        TenantCity city=tenantArea.getCity();
+        TenantDistrict district=city.getDistrict();
+        TenantState state=district.getState();
+        return TenantLocationResponse.builder()
+                .stateId(state.getId())
+                .stateName(state.getName())
+                .districtId(district.getId())
+                .districtName(district.getName())
+                .cityId(city.getId())
+                .cityName(city.getName())
+                .areaId(tenantArea.getId())
+                .areaName(tenantArea.getName())
+                .pincode(tenantArea.getPincode())
+                .build();
+    }
 }

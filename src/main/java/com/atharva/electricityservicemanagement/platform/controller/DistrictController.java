@@ -15,7 +15,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -31,12 +30,13 @@ public class DistrictController {
 
     @GetMapping
     public ResponseEntity<ApplicationResponse<PageResponse<DistrictResponse>>>getAllDistricts(
+            @AuthenticationPrincipal PlatformUsers platformUser,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size,
             @RequestParam(defaultValue = "id") String name,
             @RequestParam(defaultValue = "desc") String sortDirection
     ){
-        ApplicationResponse<PageResponse<DistrictResponse>>applicationResponse=new ApplicationResponse<>(districtService.getALlDistricts(page,size,name,sortDirection));
+        ApplicationResponse<PageResponse<DistrictResponse>>applicationResponse=new ApplicationResponse<>(districtService.getALlDistricts(page,size,name,sortDirection,platformUser));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
@@ -62,7 +62,7 @@ public class DistrictController {
     @PatchMapping("/{districtId}/assign/district-head")
     public ResponseEntity<ApplicationResponse<SingleResponse>>assignDistrictHead(@PathVariable Long districtId , @Valid @RequestBody DistrictHeadAssignRequest districtHeadAssignRequest, @AuthenticationPrincipal PlatformUsers stateHead){
         ApplicationResponse<SingleResponse>applicationResponse=new ApplicationResponse<>(districtService.assignDistrictHead(districtHeadAssignRequest,districtId,stateHead));
-        return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
+        return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
 }

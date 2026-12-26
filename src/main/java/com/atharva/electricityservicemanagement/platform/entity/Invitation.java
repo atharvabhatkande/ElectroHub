@@ -34,4 +34,17 @@ public class Invitation {
     @Column(name = "role")
     private RoleType role;
 
+    //set only when the invitation was created together with a new state, district or city
+    @ManyToOne
+    @JoinColumn(name = "state_id")
+    private State state;
+
+    @ManyToOne
+    @JoinColumn(name = "district_id")
+    private District district;
+
+    @ManyToOne
+    @JoinColumn(name = "city_id")
+    private City city;
+
 }

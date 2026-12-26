@@ -7,6 +7,7 @@ import com.atharva.electricityservicemanagement.platform.entity.ServiceArea;
 import com.atharva.electricityservicemanagement.platform.entity.State;
 import org.springframework.stereotype.Component;
 
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -16,55 +17,56 @@ public class ServiceAreaMapper {
 
     public ServiceAreaResponse serviceAreaResponse(ServiceArea serviceArea){
         return ServiceAreaResponse.builder()
+                .serviceAreaId(serviceArea.getId())
+                .areaId(serviceArea.getArea().getId())
                 .areaName(serviceArea.getArea().getName())
-                .technicianEmail(serviceArea.getEmployee().getUsername())
+                .employeeId(serviceArea.getEmployee().getId())
+                .employeeEmail(serviceArea.getEmployee().getUsername())
                 .serviceType(serviceArea.getServiceType())
                 .build();
     }
 
-    public CityServiceAreaResponse cityServiceAreaResponse(List<ServiceArea> serviceAreaList){
-        City city=serviceAreaList.getFirst().getArea().getCity();
-        List<ServiceAreaResponse>serviceAreaResponses=serviceAreaList.stream().map(this::serviceAreaResponse).toList();
+    //the parent is a parameter, because an empty list cannot tell which city, district or state it belongs to
+    public CityServiceAreaResponse cityServiceAreaResponse(City city,List<ServiceArea> serviceAreaList){
         return CityServiceAreaResponse.builder()
+                .cityId(city.getId())
                 .cityName(city.getName())
-                .serviceAreas(serviceAreaResponses)
+                .serviceAreas(serviceAreaList.stream().map(this::serviceAreaResponse).toList())
                 .build();
     }
 
-    public DistrictCityServiceAreaResponse districtCityServiceAreaResponse(List<ServiceArea>serviceAreaList){
-        Map<Long,List<ServiceArea>>cityServiceAreas=serviceAreaList
-                .stream()
-                .collect(Collectors.groupingBy(serviceArea -> serviceArea.getArea().getId()));
-        District district=serviceAreaList.getFirst()
-                .getArea()
-                .getCity()
-                .getDistrict();
-        List<CityServiceAreaResponse>cityServiceAreaResponsesList=cityServiceAreas.values().stream().map(this::cityServiceAreaResponse).toList();
+    public DistrictCityServiceAreaResponse districtCityServiceAreaResponse(District district,List<ServiceArea>serviceAreaList){
+        Map<Long,List<ServiceArea>>cityServiceAreas=serviceAreaList.stream()
+                .collect(Collectors.groupingBy(serviceArea -> serviceArea.getArea().getCity().getId(),LinkedHashMap::new,Collectors.toList()));
+        List<CityServiceAreaResponse>cities=cityServiceAreas.values().stream()
+                .map(serviceAreas -> cityServiceAreaResponse(serviceAreas.getFirst().getArea().getCity(),serviceAreas))
+                .toList();
         return DistrictCityServiceAreaResponse.builder()
+                .districtId(district.getId())
                 .districtName(district.getName())
-                .cities(cityServiceAreaResponsesList)
+                .cities(cities)
                 .build();
     }
 
-
-    public StateDistrictCityServiceAreaResponse stateDistrictCityServiceAreaResponse(List<ServiceArea>serviceAreaList){
-        Map<Long,List<ServiceArea>>stateServiceAreas=serviceAreaList.stream().collect(Collectors.groupingBy(serviceArea -> serviceArea.getArea().getCity().getDistrict().getId()));
-        List<DistrictCityServiceAreaResponse>districtCityServiceAreaResponseList=stateServiceAreas.values().stream().map(serviceAreaList1 -> districtCityServiceAreaResponse(serviceAreaList)).toList();
-        State state=serviceAreaList.getFirst().getArea().getCity().getDistrict().getState();
+    public StateDistrictCityServiceAreaResponse stateDistrictCityServiceAreaResponse(State state,List<ServiceArea>serviceAreaList){
+        Map<Long,List<ServiceArea>>districtServiceAreas=serviceAreaList.stream()
+                .collect(Collectors.groupingBy(serviceArea -> serviceArea.getArea().getCity().getDistrict().getId(),LinkedHashMap::new,Collectors.toList()));
+        List<DistrictCityServiceAreaResponse>districts=districtServiceAreas.values().stream()
+                .map(serviceAreas -> districtCityServiceAreaResponse(serviceAreas.getFirst().getArea().getCity().getDistrict(),serviceAreas))
+                .toList();
         return StateDistrictCityServiceAreaResponse.builder()
+                .stateId(state.getId())
                 .stateName(state.getName())
-                .districts(districtCityServiceAreaResponseList)
+                .districts(districts)
                 .build();
     }
 
     public List<StateDistrictCityServiceAreaResponse>stateDistrictCityServiceAreaResponseList(List<ServiceArea>serviceAreaList){
-
-       Map<Long,List<ServiceArea>>stateServiceAreas=serviceAreaList.stream().collect(Collectors.groupingBy(serviceArea -> serviceArea.getArea().getCity().getDistrict().getState().getId()));
-
-       return stateServiceAreas.values()
-               .stream()
-               .map(this::stateDistrictCityServiceAreaResponse)
-               .toList();
+        Map<Long,List<ServiceArea>>stateServiceAreas=serviceAreaList.stream()
+                .collect(Collectors.groupingBy(serviceArea -> serviceArea.getArea().getCity().getDistrict().getState().getId(),LinkedHashMap::new,Collectors.toList()));
+        return stateServiceAreas.values().stream()
+                .map(serviceAreas -> stateDistrictCityServiceAreaResponse(serviceAreas.getFirst().getArea().getCity().getDistrict().getState(),serviceAreas))
+                .toList();
     }
 
     public EmployeeServiceAreaResponse employeeServiceAreaResponse(ServiceArea serviceArea){

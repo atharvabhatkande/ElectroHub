@@ -34,20 +34,20 @@ public class TenantCityController {
     }
 
     @GetMapping("/district/{districtId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<TenantDistrictCityResponse>>getCitiesOfDistrict(@PathVariable Long districtId, @PathVariable int pageNo){
-        ApplicationResponse<TenantDistrictCityResponse>applicationResponse=new ApplicationResponse<>(tenantCityService.getCitiesOfDistrict(districtId,pageNo));
+    public ResponseEntity<ApplicationResponse<TenantDistrictCityResponse>>getCitiesOfDistrict(@PathVariable Long districtId, @PathVariable int pageNo,@RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<TenantDistrictCityResponse>applicationResponse=new ApplicationResponse<>(tenantCityService.getCitiesOfDistrict(districtId,pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
     @GetMapping("/state/{stateId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<TenantStateDistrictCityResponse>>getAllCityOfState(@PathVariable Long stateId ,@PathVariable int pageNo){
-        ApplicationResponse<TenantStateDistrictCityResponse>applicationResponse=new ApplicationResponse<>(tenantCityService.getALlCityOfState(stateId,pageNo));
+    public ResponseEntity<ApplicationResponse<TenantStateDistrictCityResponse>>getAllCityOfState(@PathVariable Long stateId ,@PathVariable int pageNo,@RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<TenantStateDistrictCityResponse>applicationResponse=new ApplicationResponse<>(tenantCityService.getALlCityOfState(stateId,pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
     @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<TenantStateDistrictCityResponse>>>getAllCitiesOfALlStates(@PathVariable int pageNo){
-        ApplicationResponse<List<TenantStateDistrictCityResponse>>applicationResponse=new ApplicationResponse<>(tenantCityService.getALlCityOfAllStates(pageNo));
+    public ResponseEntity<ApplicationResponse<List<TenantStateDistrictCityResponse>>>getAllCitiesOfALlStates(@PathVariable int pageNo,@RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<List<TenantStateDistrictCityResponse>>applicationResponse=new ApplicationResponse<>(tenantCityService.getALlCityOfAllStates(pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 }

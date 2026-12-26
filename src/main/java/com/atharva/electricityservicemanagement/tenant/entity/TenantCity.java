@@ -1,6 +1,5 @@
 package com.atharva.electricityservicemanagement.tenant.entity;
 
-import com.atharva.electricityservicemanagement.platform.entity.District;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -22,6 +21,5 @@ public class TenantCity {
     @ManyToOne
     @JoinColumn(name = "district_id")
     private TenantDistrict district;
-
 
 }

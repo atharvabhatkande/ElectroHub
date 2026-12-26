@@ -1,6 +1,5 @@
 package com.atharva.electricityservicemanagement.tenant.entity;
 
-import com.atharva.electricityservicemanagement.platform.entity.State;
 import jakarta.persistence.*;
 import lombok.*;
 

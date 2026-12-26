@@ -11,6 +11,7 @@ import java.util.List;
 @Builder
 public class CityServiceAreaResponse {
 
+    private Long cityId;
     private String cityName;
     private List<ServiceAreaResponse>serviceAreas;
 }

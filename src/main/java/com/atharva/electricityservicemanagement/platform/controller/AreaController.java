@@ -13,7 +13,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 
 @RestController
@@ -35,14 +34,14 @@ public class AreaController {
     }
 
     @GetMapping("/city/{cityId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<CityAreaResponse>>getAreaOfCity(@PathVariable Long cityId, @AuthenticationPrincipal PlatformUsers platformUser,@PathVariable int pageNo){
-        ApplicationResponse<CityAreaResponse>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfCity(cityId,platformUser,pageNo));
+    public ResponseEntity<ApplicationResponse<CityAreaResponse>>getAreaOfCity(@PathVariable Long cityId, @AuthenticationPrincipal PlatformUsers platformUser,@PathVariable int pageNo, @RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<CityAreaResponse>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfCity(cityId,platformUser,pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
     @GetMapping("/district/{districtId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<DistrictCityAreaResponse>>getAreaOfDistrict(@PathVariable Long districtId, @AuthenticationPrincipal PlatformUsers platformUser,@PathVariable int pageNo){
-        ApplicationResponse<DistrictCityAreaResponse>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfDistrict(districtId,platformUser,pageNo));
+    public ResponseEntity<ApplicationResponse<DistrictCityAreaResponse>>getAreaOfDistrict(@PathVariable Long districtId, @AuthenticationPrincipal PlatformUsers platformUser,@PathVariable int pageNo, @RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<DistrictCityAreaResponse>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfDistrict(districtId,platformUser,pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
@@ -50,19 +49,21 @@ public class AreaController {
     public ResponseEntity<ApplicationResponse<StateDistrictCityAreaResponse>>getAreaOfState(
             @PathVariable Long stateId,
             @AuthenticationPrincipal PlatformUsers platformUser,
-            @PathVariable int pageNo
+            @PathVariable int pageNo,
+            @RequestParam(defaultValue = "5") int size
     ){
-        ApplicationResponse<StateDistrictCityAreaResponse>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfState(stateId,platformUser,pageNo));
+        ApplicationResponse<StateDistrictCityAreaResponse>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfState(stateId,platformUser,pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
     @GetMapping
     public ResponseEntity<ApplicationResponse<PageResponse<StateDistrictCityAreaResponse>>>getAreaOfAllState(
+            @AuthenticationPrincipal PlatformUsers platformUser,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size,
             @RequestParam(defaultValue = "id") String name,
             @RequestParam(defaultValue = "desc") String sortDirection
     ){
-        ApplicationResponse<PageResponse<StateDistrictCityAreaResponse>>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfAllState(page,size,name,sortDirection));
+        ApplicationResponse<PageResponse<StateDistrictCityAreaResponse>>applicationResponse=new ApplicationResponse<>(areaService.getAreaOfAllState(page,size,name,sortDirection,platformUser));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 

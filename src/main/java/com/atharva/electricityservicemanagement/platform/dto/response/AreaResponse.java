@@ -8,6 +8,7 @@ import lombok.*;
 @NoArgsConstructor
 @Builder
 public class AreaResponse {
+    private Long areaId;
     private String areaName;
     private String pincode;
 

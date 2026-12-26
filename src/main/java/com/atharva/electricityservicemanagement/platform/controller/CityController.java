@@ -14,7 +14,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 
 @RestController
 @RequestMapping("/platform/city")
@@ -30,26 +29,27 @@ public class CityController {
 
     @GetMapping
     public ResponseEntity<ApplicationResponse<PageResponse<StateDistrictCityResponse>>>getAllCitiesOfALlStates(
+            @AuthenticationPrincipal PlatformUsers platformUser,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size,
             @RequestParam(defaultValue = "id") String name,
             @RequestParam(defaultValue = "desc") String sortDirection
 
     ){
-        ApplicationResponse<PageResponse<StateDistrictCityResponse>>applicationResponse=new ApplicationResponse<>(cityService.getALlCityOfAllStates(page,size,name,sortDirection));
+        ApplicationResponse<PageResponse<StateDistrictCityResponse>>applicationResponse=new ApplicationResponse<>(cityService.getALlCityOfAllStates(page,size,name,sortDirection,platformUser));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
     @GetMapping("/state/{stateId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<StateDistrictCityResponse>>getAllCityOfState(@PathVariable Long stateId ,@PathVariable int pageNo,@AuthenticationPrincipal PlatformUsers platformUser){
-        ApplicationResponse<StateDistrictCityResponse>applicationResponse=new ApplicationResponse<>(cityService.getALlCityOfState(stateId,pageNo,platformUser));
+    public ResponseEntity<ApplicationResponse<StateDistrictCityResponse>>getAllCityOfState(@PathVariable Long stateId ,@PathVariable int pageNo, @RequestParam(defaultValue = "5") int size,@AuthenticationPrincipal PlatformUsers platformUser){
+        ApplicationResponse<StateDistrictCityResponse>applicationResponse=new ApplicationResponse<>(cityService.getALlCityOfState(stateId,pageNo,size,platformUser));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
 
     @GetMapping("/district/{districtId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<DistrictCityResponse>>getCitiesOfDistrict(@PathVariable Long districtId, @AuthenticationPrincipal PlatformUsers platformUser, @PathVariable int pageNo){
-        ApplicationResponse<DistrictCityResponse>applicationResponse=new ApplicationResponse<>(cityService.getCitiesOfDistrict(districtId,pageNo,platformUser));
+    public ResponseEntity<ApplicationResponse<DistrictCityResponse>>getCitiesOfDistrict(@PathVariable Long districtId, @AuthenticationPrincipal PlatformUsers platformUser, @PathVariable int pageNo, @RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<DistrictCityResponse>applicationResponse=new ApplicationResponse<>(cityService.getCitiesOfDistrict(districtId,pageNo,size,platformUser));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
@@ -62,7 +62,7 @@ public class CityController {
     @PatchMapping("/{cityId}/assign/city-head")
     public ResponseEntity<ApplicationResponse<SingleResponse>>assignCityHead(@PathVariable Long cityId , @Valid @RequestBody CityHeadAssignRequest cityHeadAssignRequest, @AuthenticationPrincipal PlatformUsers districtHead){
         ApplicationResponse<SingleResponse>applicationResponse=new ApplicationResponse<>(cityService.assignCityHead(cityHeadAssignRequest,cityId,districtHead));
-        return ResponseEntity.status(HttpStatus.CREATED).body(applicationResponse);
+        return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
 

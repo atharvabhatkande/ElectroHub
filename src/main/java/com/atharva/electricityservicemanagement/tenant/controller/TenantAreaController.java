@@ -38,25 +38,25 @@ public class TenantAreaController {
 
 
     @GetMapping("/city/{cityId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<TenantCityAreaResponse>>getAreaOfCity(@PathVariable Long cityId, @PathVariable int pageNo){
-        ApplicationResponse<TenantCityAreaResponse>applicationResponse=new ApplicationResponse<>(tenantAreaService.getAreaOfCity(cityId,pageNo));
+    public ResponseEntity<ApplicationResponse<TenantCityAreaResponse>>getAreaOfCity(@PathVariable Long cityId, @PathVariable int pageNo,@RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<TenantCityAreaResponse>applicationResponse=new ApplicationResponse<>(tenantAreaService.getAreaOfCity(cityId,pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
     @GetMapping("/district/{districtId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<TenantDistrictCityAreaResponse>>getAreaOfDistrict(@PathVariable Long districtId, @PathVariable int pageNo){
-        ApplicationResponse<TenantDistrictCityAreaResponse>applicationResponse=new ApplicationResponse<>(tenantAreaService.getAreaOfDistrict(districtId,pageNo));
+    public ResponseEntity<ApplicationResponse<TenantDistrictCityAreaResponse>>getAreaOfDistrict(@PathVariable Long districtId, @PathVariable int pageNo,@RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<TenantDistrictCityAreaResponse>applicationResponse=new ApplicationResponse<>(tenantAreaService.getAreaOfDistrict(districtId,pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 
     @GetMapping("/state/{stateId}/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<TenantStateDistrictCityAreaResponse>>getAreaOfState(@PathVariable Long stateId, @PathVariable int pageNo){
-        ApplicationResponse<TenantStateDistrictCityAreaResponse>applicationResponse=new ApplicationResponse<>(tenantAreaService.getAreaOfState(stateId,pageNo));
+    public ResponseEntity<ApplicationResponse<TenantStateDistrictCityAreaResponse>>getAreaOfState(@PathVariable Long stateId, @PathVariable int pageNo,@RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<TenantStateDistrictCityAreaResponse>applicationResponse=new ApplicationResponse<>(tenantAreaService.getAreaOfState(stateId,pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
     @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<TenantStateDistrictCityAreaResponse>>>getAreaOfAllState(@PathVariable int pageNo){
-        ApplicationResponse<List<TenantStateDistrictCityAreaResponse>>applicationResponse=new ApplicationResponse<>(tenantAreaService.getAreaOfAllState(pageNo));
+    public ResponseEntity<ApplicationResponse<List<TenantStateDistrictCityAreaResponse>>>getAreaOfAllState(@PathVariable int pageNo,@RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<List<TenantStateDistrictCityAreaResponse>>applicationResponse=new ApplicationResponse<>(tenantAreaService.getAreaOfAllState(pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 

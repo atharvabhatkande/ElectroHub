@@ -1,10 +1,7 @@
 package com.atharva.electricityservicemanagement.tenant.controller;
 
 import com.atharva.electricityservicemanagement.common.dto.response.SingleResponse;
-import com.atharva.electricityservicemanagement.platform.dto.request.StateRequest;
 import com.atharva.electricityservicemanagement.platform.dto.response.ApplicationResponse;
-import com.atharva.electricityservicemanagement.platform.dto.response.StateResponse;
-import com.atharva.electricityservicemanagement.platform.entity.PlatformUsers;
 import com.atharva.electricityservicemanagement.tenant.dto.request.TenantStateRequest;
 import com.atharva.electricityservicemanagement.tenant.dto.response.TenantStateResponse;
 import com.atharva.electricityservicemanagement.tenant.service.TenantStateService;
@@ -12,7 +9,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,8 +26,8 @@ public class TenantStateController {
     }
 
     @GetMapping("/page/{pageNo}")
-    public ResponseEntity<ApplicationResponse<List<TenantStateResponse>>>getAllStates(@PathVariable int pageNo){
-        ApplicationResponse<List<TenantStateResponse>>applicationResponse=new ApplicationResponse<>(tenantStateService.getAllStates(pageNo));
+    public ResponseEntity<ApplicationResponse<List<TenantStateResponse>>>getAllStates(@PathVariable int pageNo,@RequestParam(defaultValue = "5") int size){
+        ApplicationResponse<List<TenantStateResponse>>applicationResponse=new ApplicationResponse<>(tenantStateService.getAllStates(pageNo,size));
         return ResponseEntity.status(HttpStatus.OK).body(applicationResponse);
     }
 

@@ -1,6 +1,5 @@
 package com.atharva.electricityservicemanagement.tenant.dto.response;
 
-import com.atharva.electricityservicemanagement.tenant.entity.TenantCity;
 import lombok.*;
 
 import java.util.List;

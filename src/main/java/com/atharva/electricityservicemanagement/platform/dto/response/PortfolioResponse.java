@@ -9,6 +9,8 @@ import lombok.*;
 @Builder
 public class PortfolioResponse {
 
+    private Long portfolioId;
+    private boolean active;
     private TenantResponse tenantResponse;
     private String salesPersonEmail;
 }

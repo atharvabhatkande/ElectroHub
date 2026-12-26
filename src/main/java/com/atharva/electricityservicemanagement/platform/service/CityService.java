@@ -1,11 +1,11 @@
 package com.atharva.electricityservicemanagement.platform.service;
 
-import com.atharva.electricityservicemanagement.common.dto.request.InvitationRequest;
 import com.atharva.electricityservicemanagement.common.dto.response.PageResponse;
 import com.atharva.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.atharva.electricityservicemanagement.common.exception.AlreadyExistException;
-import com.atharva.electricityservicemanagement.common.exception.AuthenticationException;
+import com.atharva.electricityservicemanagement.common.exception.AuthorizationException;
 import com.atharva.electricityservicemanagement.common.exception.NotFoundException;
+import com.atharva.electricityservicemanagement.common.util.PageRequests;
 import com.atharva.electricityservicemanagement.platform.dto.request.CityHeadAssignRequest;
 import com.atharva.electricityservicemanagement.platform.dto.request.CityRequest;
 import com.atharva.electricityservicemanagement.platform.dto.response.CityResponse;
@@ -21,11 +21,10 @@ import com.atharva.electricityservicemanagement.platform.repository.CityReposito
 import com.atharva.electricityservicemanagement.platform.repository.DistrictRepository;
 import com.atharva.electricityservicemanagement.platform.repository.PlatformUserRepository;
 import com.atharva.electricityservicemanagement.platform.repository.StateRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -43,54 +42,71 @@ public class CityService {
     private final InvitationService invitationService;
     private final CityMapper cityMapper;
     private final PlatformUserRepository platformUserRepository;
+    private final StaffService staffService;
     private final StateRepository stateRepository;
 
 
+    //one transaction, so a failed invitation does not leave a city behind
+    @Transactional
     public SingleResponse addCity(CityRequest cityRequest, PlatformUsers districtHead) {
-        City city=cityRepository.findByName(cityRequest.getCityName())
-                .orElse(null);
-        if(!Objects.isNull(city)){
-            throw new AlreadyExistException(String.format(CITY+" "+ALREADY_EXIST));
-        }
         District district=districtRepository.findById(cityRequest.getDistrictId())
-                .orElseThrow(()->new NotFoundException(DISTRICT+NOT_FOUND));
+                .orElseThrow(()->new NotFoundException(DISTRICT+" "+NOT_FOUND));
         if(!Objects.equals(district.getDistrictHead().getUsername(),districtHead.getUsername())){
-            throw new AuthenticationException(UNAUTHORIZED);
+            throw new AuthorizationException(ACCESS_DENIED);
         }
+
+        //the name must be unique inside its district only
+        String cityName=cityRequest.getCityName().trim();
+        if(cityRepository.existsByNameIgnoreCaseAndDistrict_Id(cityName,district.getId())){
+            throw new AlreadyExistException(CITY+" "+ALREADY_EXIST);
+        }
+
+        //a registered head is assigned directly. Otherwise the creator holds the city until the invited person registers
+        boolean isRegistered=platformUserRepository.existsByUsername(cityRequest.getCityHeadEmail());
+        PlatformUsers cityHead=isRegistered
+                ? staffService.getActiveUserWithRole(cityRequest.getCityHeadEmail(),RoleType.CITY_HEAD)
+                : districtHead;
 
         City newCity=City.builder()
-                        .name(cityRequest.getCityName())
+                .name(cityName)
                 .district(district)
-                .cityHead(districtHead)
+                .cityHead(cityHead)
                 .build();
-
         cityRepository.save(newCity);
-
-        InvitationRequest invitationRequest=InvitationRequest.builder()
-                .email(cityRequest.getCityHeadEmail())
-                .role(RoleType.CITY_HEAD)
-                .build();
-
-        invitationService.sendInvitation(invitationRequest,districtHead);
+        if(!isRegistered){
+            invitationService.inviteCityHead(cityRequest.getCityHeadEmail(),newCity,districtHead);
+        }
         return SingleResponse.builder()
                 .message(CITY_CREATED)
+                .id(newCity.getId())
                 .build();
     }
 
-
     //get allStates->allDistricts->allCity
-    public PageResponse<StateDistrictCityResponse> getALlCityOfAllStates(int pageNo,int size,String name,String sortDirection) {
+    public PageResponse<StateDistrictCityResponse> getALlCityOfAllStates(int pageNo,int size,String name,String sortDirection,PlatformUsers platformUser) {
 
-        Sort sort =  sortDirection.equalsIgnoreCase("asc")
-                ?Sort.by(name).ascending()
-                : Sort.by(name).descending();
-        Pageable pageable= PageRequest.of(pageNo,5,sort);
-        Page<City>cities=cityRepository.findAll(pageable);
+        Pageable pageable=PageRequests.of(pageNo,size,name,sortDirection);
+        Page<City>cities=findVisible(platformUser,pageable);
         List<StateDistrictCityResponse>stateDistrictCityResponses= cityMapper.stateDistrictCityResponseList(cities.getContent());
         return new PageResponse<>(stateDistrictCityResponses,pageNo,size,cities.getTotalElements(),cities.getTotalPages(),cities.isLast());
     }
 
 
+
+    //heads see only the locations they are responsible for, management and sales see all
+    private Page<City> findVisible(PlatformUsers platformUser,Pageable pageable){
+        RoleType higherRole=RoleType.getHighestPriorityRole(platformUser.getRoles());
+        if(higherRole==RoleType.CITY_HEAD){
+            return cityRepository.findByCityHead_Id(platformUser.getId(),pageable);
+        }
+        if(higherRole==RoleType.DISTRICT_HEAD){
+            return cityRepository.findByDistrict_DistrictHead_Id(platformUser.getId(),pageable);
+        }
+        if(higherRole==RoleType.STATE_HEAD){
+            return cityRepository.findByDistrict_State_StateHead_Id(platformUser.getId(),pageable);
+        }
+        return cityRepository.findAll(pageable);
+    }
 
     //get single city
     public CityResponse getCity(Long cityId, PlatformUsers platformUser) {
@@ -100,60 +116,59 @@ public class CityService {
         RoleType higherRole=RoleType.getHighestPriorityRole(platformUser.getRoles());
         if(higherRole==RoleType.CITY_HEAD){
             if(!Objects.equals(city.getCityHead().getUsername(), platformUser.getUsername())){
-                throw new AuthenticationException(UNAUTHORIZED);
+                throw new AuthorizationException(ACCESS_DENIED);
             }
         }
 
         if(higherRole==RoleType.DISTRICT_HEAD){
             if(!Objects.equals(city.getDistrict().getDistrictHead().getUsername(), platformUser.getUsername())){
-                throw new AuthenticationException(UNAUTHORIZED);
+                throw new AuthorizationException(ACCESS_DENIED);
             }
         }
 
         if(higherRole==RoleType.STATE_HEAD){
             if(!Objects.equals(city.getDistrict().getState().getStateHead().getUsername(), platformUser.getUsername())){
-                throw new AuthenticationException(UNAUTHORIZED);
+                throw new AuthorizationException(ACCESS_DENIED);
             }
         }
         return cityMapper.cityResponse(city);
 
     }
    //get state->districts->city
-    public StateDistrictCityResponse getALlCityOfState(Long stateId, int pageNo, PlatformUsers platformUser) {
-        Pageable pageable= PageRequest.of(pageNo,5);
+    public StateDistrictCityResponse getALlCityOfState(Long stateId, int pageNo, int size, PlatformUsers platformUser) {
+        Pageable pageable=PageRequests.of(pageNo,size);
         State state= stateRepository.findById(stateId)
                 .orElseThrow(()->new NotFoundException(String.format(STATE+" "+NOT_FOUND)));
         RoleType higherRole=RoleType.getHighestPriorityRole(platformUser.getRoles());
         if(higherRole==RoleType.STATE_HEAD){
             if(!Objects.equals(state.getStateHead().getUsername(), platformUser.getUsername())){
-                throw new AuthenticationException(UNAUTHORIZED);
+                throw new AuthorizationException(ACCESS_DENIED);
             }
         }
-        Page<District>districtList=districtRepository.findByState_Id(stateId,pageable);
-        Page<City>cityList=cityRepository.findByDistrictIn(districtList.getContent(),pageable);
-        return cityMapper.stateDistrictCityResponse(state,districtList.getContent(),cityList.getContent());
+        Page<City>cityList=cityRepository.findByDistrict_State_Id(stateId,pageable);
+        return cityMapper.stateDistrictCityResponse(state,cityList.getContent());
     }
 
 
     //getCities of  Districts
-    public DistrictCityResponse getCitiesOfDistrict(Long districtId,int pageNo,PlatformUsers platformUser){
+    public DistrictCityResponse getCitiesOfDistrict(Long districtId,int pageNo,int size,PlatformUsers platformUser){
         District district=districtRepository.findById(districtId)
-                .orElseThrow(()->new NotFoundException(DISTRICT+NOT_FOUND));
+                .orElseThrow(()->new NotFoundException(DISTRICT+" "+NOT_FOUND));
 
         RoleType higherRole=RoleType.getHighestPriorityRole(platformUser.getRoles());
         if(higherRole==RoleType.DISTRICT_HEAD){
             if(!Objects.equals(district.getDistrictHead().getUsername(),platformUser.getUsername())){
-                throw new AuthenticationException(UNAUTHORIZED);
+                throw new AuthorizationException(ACCESS_DENIED);
             }
         }
 
         if(higherRole==RoleType.STATE_HEAD){
             if(!Objects.equals(district.getState().getStateHead().getUsername(),platformUser.getUsername())){
-                throw new AuthenticationException(UNAUTHORIZED);
+                throw new AuthorizationException(ACCESS_DENIED);
             }
         }
 
-        Pageable pageable= PageRequest.of(pageNo,5);
+        Pageable pageable=PageRequests.of(pageNo,size);
         Page<City>cityList=cityRepository.findByDistrict_Id(districtId,pageable);
 
         return cityMapper.districtCityResponse(district,cityList);
@@ -164,17 +179,11 @@ public class CityService {
         City city=cityRepository.findById(cityId)
                 .orElseThrow(()->new NotFoundException(CITY+" "+NOT_FOUND));
 
-        District district=districtRepository.findByDistrictHead(districtHead)
-                .orElseThrow(()->new AuthenticationException(UNAUTHORIZED));
-
-        if(!Objects.equals(city.getDistrict().getId(),district.getId())){
-            throw new AuthenticationException(UNAUTHORIZED);
+        if(!Objects.equals(city.getDistrict().getDistrictHead().getUsername(),districtHead.getUsername())){
+            throw new AuthorizationException(ACCESS_DENIED);
         }
 
-        PlatformUsers cityHeadAccount=platformUserRepository.findByUsername(cityHeadAssignRequest.getCityHeadEmail())
-                .orElseThrow(()->new NotFoundException(USER_NOT_FOUND));
-
-
+        PlatformUsers cityHeadAccount=staffService.getActiveUserWithRole(cityHeadAssignRequest.getCityHeadEmail(),RoleType.CITY_HEAD);
         city.setCityHead(cityHeadAccount);
         cityRepository.save(city);
 

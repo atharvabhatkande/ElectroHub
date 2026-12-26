@@ -1,17 +1,14 @@
 package com.atharva.electricityservicemanagement.platform.service;
 
-import com.atharva.electricityservicemanagement.common.dto.request.InvitationRequest;
 import com.atharva.electricityservicemanagement.common.dto.response.PageResponse;
 import com.atharva.electricityservicemanagement.common.dto.response.SingleResponse;
 import com.atharva.electricityservicemanagement.common.exception.AlreadyExistException;
-import com.atharva.electricityservicemanagement.common.exception.AuthenticationException;
+import com.atharva.electricityservicemanagement.common.exception.AuthorizationException;
 import com.atharva.electricityservicemanagement.common.exception.NotFoundException;
+import com.atharva.electricityservicemanagement.common.util.PageRequests;
 import com.atharva.electricityservicemanagement.platform.dto.request.DistrictHeadAssignRequest;
 import com.atharva.electricityservicemanagement.platform.dto.request.DistrictRequest;
-import com.atharva.electricityservicemanagement.platform.dto.request.StateHeadAssignRequest;
 import com.atharva.electricityservicemanagement.platform.dto.response.DistrictResponse;
-import com.atharva.electricityservicemanagement.platform.dto.response.ErrorResponse;
-import com.atharva.electricityservicemanagement.platform.dto.response.StateResponse;
 import com.atharva.electricityservicemanagement.platform.entity.District;
 import com.atharva.electricityservicemanagement.platform.entity.PlatformUsers;
 import com.atharva.electricityservicemanagement.platform.entity.State;
@@ -20,11 +17,10 @@ import com.atharva.electricityservicemanagement.platform.mappers.DistrictMapper;
 import com.atharva.electricityservicemanagement.platform.repository.DistrictRepository;
 import com.atharva.electricityservicemanagement.platform.repository.PlatformUserRepository;
 import com.atharva.electricityservicemanagement.platform.repository.StateRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -42,44 +38,46 @@ public class DistrictService {
     private final InvitationService invitationService;
     private final DistrictMapper districtMapper;
     private final PlatformUserRepository platformUserRepository;
-
+    private final StaffService staffService;
+    //one transaction, so a failed invitation does not leave a district behind
+    @Transactional
     public SingleResponse addDistrict(DistrictRequest districtRequest, PlatformUsers stateHead) {
-        District district=districtRepository.findByName(districtRequest.getDistrictName()).orElse(null);
         State state=stateRepository.findById(districtRequest.getStateId())
-                .orElseThrow(()->new NotFoundException(STATE+NOT_FOUND));
+                .orElseThrow(()->new NotFoundException(STATE+" "+NOT_FOUND));
         if(!Objects.equals(state.getStateHead().getUsername(),stateHead.getUsername())){
-            throw new AuthenticationException(UNAUTHORIZED);
+            throw new AuthorizationException(ACCESS_DENIED);
         }
 
-        if(!Objects.isNull(district)){
-            throw new AlreadyExistException(String.format(DISTRICT+" "+ALREADY_EXIST));
+        //the name must be unique inside its state only
+        String districtName=districtRequest.getDistrictName().trim();
+        if(districtRepository.existsByNameIgnoreCaseAndState_Id(districtName,state.getId())){
+            throw new AlreadyExistException(DISTRICT+" "+ALREADY_EXIST);
         }
+
+        //a registered head is assigned directly. Otherwise the creator holds the district until the invited person registers
+        boolean isRegistered=platformUserRepository.existsByUsername(districtRequest.getDistrictHeadEmail());
+        PlatformUsers districtHead=isRegistered
+                ? staffService.getActiveUserWithRole(districtRequest.getDistrictHeadEmail(),RoleType.DISTRICT_HEAD)
+                : stateHead;
 
         District newDistrict=District.builder()
-                .name(districtRequest.getDistrictName())
+                .name(districtName)
                 .state(state)
-                .districtHead(stateHead)
+                .districtHead(districtHead)
                 .build();
-
         districtRepository.save(newDistrict);
-        InvitationRequest invitationRequest=InvitationRequest.builder()
-                .email(districtRequest.getDistrictHeadEmail())
-                .role(RoleType.DISTRICT_HEAD)
-                .build();
-
-        invitationService.sendInvitation(invitationRequest,stateHead);
+        if(!isRegistered){
+            invitationService.inviteDistrictHead(districtRequest.getDistrictHeadEmail(),newDistrict,stateHead);
+        }
         return SingleResponse.builder()
                 .message(DISTRICT_CREATED)
+                .id(newDistrict.getId())
                 .build();
     }
 
-
-    public PageResponse<DistrictResponse> getALlDistricts(int page,int size,String name,String sortDirection) {
-        Sort sort =  sortDirection.equalsIgnoreCase("asc")
-                ?Sort.by(name).ascending()
-                : Sort.by(name).descending();
-        Pageable pageable= PageRequest.of(page,size,sort);
-        Page<District>districts= districtRepository.findAll(pageable);
+    public PageResponse<DistrictResponse> getALlDistricts(int page,int size,String name,String sortDirection,PlatformUsers platformUser) {
+        Pageable pageable=PageRequests.of(page,size,name,sortDirection);
+        Page<District>districts= findVisible(platformUser,pageable);
 
         List<DistrictResponse>districtResponses=districts.getContent().stream()
                 .map(districtMapper::toDto)
@@ -94,34 +92,36 @@ public class DistrictService {
                 .orElseThrow(()->new NotFoundException(String.format(DISTRICT+" "+NOT_FOUND)));
 
         RoleType higherRole=RoleType.getHighestPriorityRole(platformUser.getRoles());
-        if(higherRole==RoleType.DISTRICT_HEAD){
-            District districtHeadDistrict=districtRepository.findByDistrictHead(platformUser)
-                    .orElseThrow(()->new AuthenticationException(UNAUTHORIZED));
-
-            if(!Objects.equals(district.getId(), districtHeadDistrict.getId())){
-                throw new AuthenticationException(UNAUTHORIZED);
-            }
-            return districtMapper.toDto(district);
-        }else{
-            return districtMapper.toDto(district);
+        if(higherRole==RoleType.DISTRICT_HEAD && !Objects.equals(district.getDistrictHead().getUsername(), platformUser.getUsername())){
+            throw new AuthorizationException(ACCESS_DENIED);
         }
+        if(higherRole==RoleType.STATE_HEAD && !Objects.equals(district.getState().getStateHead().getUsername(), platformUser.getUsername())){
+            throw new AuthorizationException(ACCESS_DENIED);
+        }
+        return districtMapper.toDto(district);
+    }
+
+    //heads see only the locations they are responsible for, management and sales see all
+    private Page<District> findVisible(PlatformUsers platformUser,Pageable pageable){
+        RoleType higherRole=RoleType.getHighestPriorityRole(platformUser.getRoles());
+        if(higherRole==RoleType.DISTRICT_HEAD){
+            return districtRepository.findByDistrictHead_Id(platformUser.getId(),pageable);
+        }
+        if(higherRole==RoleType.STATE_HEAD){
+            return districtRepository.findByState_StateHead_Id(platformUser.getId(),pageable);
+        }
+        return districtRepository.findAll(pageable);
     }
 
     public SingleResponse assignDistrictHead(DistrictHeadAssignRequest districtHeadAssignRequest, Long districtId,PlatformUsers stateHead) {
         District district=districtRepository.findById(districtId)
                 .orElseThrow(()->new NotFoundException(DISTRICT+" "+NOT_FOUND));
 
-        State state=stateRepository.findByStateHead(stateHead)
-                .orElseThrow(()->new AuthenticationException(UNAUTHORIZED));
-
-        if(!Objects.equals(district.getState().getId(),state.getId())){
-            throw new AuthenticationException(UNAUTHORIZED);
+        if(!Objects.equals(district.getState().getStateHead().getUsername(),stateHead.getUsername())){
+            throw new AuthorizationException(ACCESS_DENIED);
         }
 
-        PlatformUsers districtHead=platformUserRepository.findByUsername(districtHeadAssignRequest.getDistrictHeadEmail())
-                .orElseThrow(()->new NotFoundException(DISTRICT_HEAD_NOT_FOUND));
-
-
+        PlatformUsers districtHead=staffService.getActiveUserWithRole(districtHeadAssignRequest.getDistrictHeadEmail(),RoleType.DISTRICT_HEAD);
         district.setDistrictHead(districtHead);
         districtRepository.save(district);
 
@@ -132,27 +132,15 @@ public class DistrictService {
 
     public PageResponse<DistrictResponse> getALlDistrictsOfState(Long stateId, int pageNo,PlatformUsers platformUser,int size,String name,String sortDirection) {
 
-        Sort sort =  sortDirection.equalsIgnoreCase("asc")
-                ?Sort.by(name).ascending()
-                : Sort.by(name).descending();
-        Pageable pageable= PageRequest.of(pageNo,size,sort);
+        Pageable pageable=PageRequests.of(pageNo,size,name,sortDirection);
         State state= stateRepository.findById(stateId)
                 .orElseThrow(()->new NotFoundException(String.format(STATE+" "+NOT_FOUND)));
         RoleType higherRole=RoleType.getHighestPriorityRole(platformUser.getRoles());
-        if(higherRole==RoleType.STATE_HEAD){
-            State stateHeadState=stateRepository.findByStateHead(platformUser)
-                    .orElseThrow(()->new AuthenticationException(UNAUTHORIZED));
-            if(!Objects.equals(state.getId(), stateHeadState.getId())){
-                throw new AuthenticationException(UNAUTHORIZED);
-            }
-            Page<District> districtList=districtRepository.findByState_Id(stateHeadState.getId(),pageable);
-            List<DistrictResponse>districtResponses= districtList.stream().map(districtMapper::toDto).toList();
-            return new PageResponse<>(districtResponses,pageNo,size,districtList.getTotalElements(),districtList.getTotalPages(),districtList.isLast());
-
-        }else{
-            Page<District>districtList=districtRepository.findByState_Id(stateId,pageable);
-            List<DistrictResponse>districtResponses= districtList.stream().map(districtMapper::toDto).toList();
-            return new PageResponse<>(districtResponses,pageNo,size,districtList.getTotalElements(),districtList.getTotalPages(),districtList.isLast());
+        if(higherRole==RoleType.STATE_HEAD && !Objects.equals(state.getStateHead().getUsername(), platformUser.getUsername())){
+            throw new AuthorizationException(ACCESS_DENIED);
         }
+        Page<District>districtList=districtRepository.findByState_Id(stateId,pageable);
+        List<DistrictResponse>districtResponses= districtList.stream().map(districtMapper::toDto).toList();
+        return new PageResponse<>(districtResponses,pageNo,size,districtList.getTotalElements(),districtList.getTotalPages(),districtList.isLast());
     }
 }
