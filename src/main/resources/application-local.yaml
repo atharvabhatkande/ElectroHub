@@ -1,0 +1,13 @@
+# Used only for local development: start with the "local" profile.
+spring:
+  config:
+    # reads the .env file in the project folder, if there is one
+    import: "optional:file:.env[.properties]"
+  mail:
+    username: ""
+    password: ""
+
+app:
+  mail:
+    # print invitation emails in the console instead of sending them
+    enabled: false

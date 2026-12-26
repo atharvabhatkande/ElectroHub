@@ -1,10 +1,31 @@
-HELP.md
+### Maven and compiled files ###
 target/
-.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
+.mvn/wrapper/maven-wrapper.jar
+*.class
+HELP.md
 
-### STS ###
+### Frontend ###
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+
+### Test coverage and generated reports ###
+coverage/
+*.exec
+*.hprof
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+### Other editors ###
+.vscode/
 .apt_generated
 .classpath
 .factorypath
@@ -12,22 +33,45 @@ target/
 .settings
 .springBeans
 .sts4-cache
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
 /nbproject/private/
 /nbbuild/
-/dist/
 /nbdist/
 /.nb-gradle/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
-### VS Code ###
-.vscode/
+### Secrets and local settings ###
+.env
+.env.*
+!.env.example
+application-secret*.yaml
+application-secret*.properties
+*.pem
+*.p12
+*.jks
+
+### Meter photos and database dumps ###
+meter-photos/
+uploads/
+*.dump
+*.backup
+*.sql.gz
+
+### Logs and temporary files ###
+*.log
+logs/
+*.tmp
+*.bak
+
+### Operating system ###
+.DS_Store
+Thumbs.db
+desktop.ini
+
+### Private notes and AI assistant files, kept only on this computer ###
+/local/
+/CLAUDE.md
+/CLAUDE.local.md
+/AGENTS.md
+/.claude/

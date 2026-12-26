@@ -2,6 +2,11 @@ spring:
   application:
     name: electricity-service-management
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
   mail:
     host: smtp.gmail.com
     port: 587
@@ -13,9 +18,13 @@ spring:
           auth: true
           starttls:
             enable: true
+            required: true
           ssl:
-            trust: smtp.gmail.com
-            checkserveridentity: false
+            checkserveridentity: true
+          # without these, a mail server that does not answer would block the request forever
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
@@ -54,16 +63,39 @@ spring:
     validate-on-migrate: true
 
 server:
+  # the client address must be the real one, not a header that anybody can send
+  forward-headers-strategy: none
   servlet:
     context-path: /electrohub/v1
 
   port: 8080
+  tomcat:
+    # reads a rejected upload to its end, so the client gets the error message instead of a broken connection
+    max-swallow-size: 20MB
 
 
 jwt:
-  accessExpiration: 600000000
-  refreshExpiration: 360000000
+  # milliseconds: 15 minutes and 7 days
+  accessExpiration: 900000
+  refreshExpiration: 604800000
   secret: ${JWT_SECRET}
 
-
-
+app:
+  billing:
+    # demonstration value, charged on the energy amount of a customer bill
+    tax-percent: ${BILL_TAX_PERCENT:18}
+  photos:
+    # meter photos are private: this folder must never be served directly
+    directory: ${PHOTO_DIRECTORY:meter-photos}
+  # address of the frontend: used in the links of emails, and the only other address that a browser may call this API from
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  login:
+    # after this many wrong passwords the login is blocked for the given time
+    max-attempts: ${LOGIN_MAX_ATTEMPTS:5}
+    lock-duration: ${LOGIN_LOCK_DURATION:15m}
+  mail:
+    enabled: true
+  # the first administrator, created at startup only if there are no platform users yet
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
